@@ -523,6 +523,21 @@ class AnalysisService:
                                         if (fi_fin.get('growth_assumptions') or {}).get('basis') else None),
             ))
             db.commit()
+
+            # Generate & persist dynamic business-specific pricing plan anchored in financial & competitor data
+            try:
+                from app.services.pricing_engine import PricingEngine
+                bm_rec = db.query(BusinessModel).filter(BusinessModel.idea_id == idea.id).first()
+                if bm_rec:
+                    bm_rec.pricing_data = PricingEngine.generate_pricing_plan(
+                        context={**context, "radius_km": radius if b_type != "online" else 5.0},
+                        financial_record=fi_fin,
+                        competitors=discovered_comps if "discovered_comps" in locals() else [],
+                    )
+                    db.commit()
+            except Exception as pe:
+                print(f"[Analysis] Pricing engine notice: {pe}")
+                db.rollback()
         except Exception as e:
             print(f"[Analysis] ERROR in Financial/Roadmap save: {e}")
             db.rollback()

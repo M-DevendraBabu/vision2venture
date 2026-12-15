@@ -1,0 +1,127 @@
+<svg viewBox="0 0 680 358" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;border:1px solid #000000;display:block;">
+  <defs>
+    <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <!-- Tier 1: User, Frontend, Live Services -->
+  <rect x="12" y="10" width="165" height="84" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+  <rect x="12" y="10" width="165" height="17" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+  <text x="94.5" y="21.5" font-size="7.8" font-weight="bold" text-anchor="middle" font-family="Times New Roman" fill="#000000">1. USER LAYER</text>
+  <text x="19" y="38" font-size="7.2" font-family="Times New Roman" fill="#000000">&#8226; Auth (JWT, Google OAuth, OTP)</text>
+  <text x="19" y="51" font-size="7.2" font-family="Times New Roman" fill="#000000">&#8226; Business Idea Submission</text>
+  <text x="19" y="64" font-size="7.2" font-family="Times New Roman" fill="#000000">&#8226; Interactive 9-Tab Review</text>
+  <text x="19" y="77" font-size="7.2" font-family="Times New Roman" fill="#000000">&#8226; Co-Founder Q&amp;A &amp; PDF Export</text>
+
+  <rect x="197" y="10" width="265" height="84" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+  <rect x="197" y="10" width="265" height="17" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+  <text x="329.5" y="21.5" font-size="7.8" font-weight="bold" text-anchor="middle" font-family="Times New Roman" fill="#000000">2. REACT FRONTEND (React 18 + Vite)</text>
+  <rect x="206" y="32" width="76" height="24" rx="2" fill="#f7f7f7" stroke="#444444" stroke-width="0.8"/>
+  <text x="244" y="42" font-size="6.8" text-anchor="middle" font-family="Times New Roman">Idea Input</text>
+  <text x="244" y="51" font-size="6.8" text-anchor="middle" font-family="Times New Roman">&amp; Validation</text>
+  <rect x="291" y="32" width="76" height="24" rx="2" fill="#f7f7f7" stroke="#444444" stroke-width="0.8"/>
+  <text x="329" y="42" font-size="6.8" text-anchor="middle" font-family="Times New Roman">Nine-Tab</text>
+  <text x="329" y="51" font-size="6.8" text-anchor="middle" font-family="Times New Roman">Dashboard</text>
+  <rect x="376" y="32" width="76" height="24" rx="2" fill="#f7f7f7" stroke="#444444" stroke-width="0.8"/>
+  <text x="414" y="42" font-size="6.8" text-anchor="middle" font-family="Times New Roman">Leaflet Map</text>
+  <text x="414" y="51" font-size="6.8" text-anchor="middle" font-family="Times New Roman">&amp; Chart.js</text>
+  <rect x="206" y="62" width="118" height="24" rx="2" fill="#f7f7f7" stroke="#444444" stroke-width="0.8"/>
+  <text x="265" y="72" font-size="6.8" text-anchor="middle" font-family="Times New Roman">Source Badges</text>
+  <text x="265" y="81" font-size="6.8" text-anchor="middle" font-family="Times New Roman">(Real/AI/Benchmark/Fallback)</text>
+  <rect x="334" y="62" width="118" height="24" rx="2" fill="#f7f7f7" stroke="#444444" stroke-width="0.8"/>
+  <text x="393" y="72" font-size="6.8" text-anchor="middle" font-family="Times New Roman">AI Co-Founder Chatbot</text>
+  <text x="393" y="81" font-size="6.8" text-anchor="middle" font-family="Times New Roman">&amp; Report Download</text>
+
+  <rect x="482" y="10" width="186" height="84" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+  <rect x="482" y="10" width="186" height="17" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+  <text x="575" y="21.5" font-size="7.8" font-weight="bold" text-anchor="middle" font-family="Times New Roman" fill="#000000">3. LIVE PUBLIC SERVICES</text>
+  <text x="489" y="38" font-size="7.1" font-family="Times New Roman" fill="#000000">&#8226; HERE, TomTom &amp; OSM Overpass</text>
+  <text x="489" y="50" font-size="7.1" font-family="Times New Roman" fill="#000000">&#8226; Google Trends (Search Interest)</text>
+  <text x="489" y="62" font-size="7.1" font-family="Times New Roman" fill="#000000">&#8226; World Bank Macro Indicators</text>
+  <text x="489" y="74" font-size="7.1" font-family="Times New Roman" fill="#000000">&#8226; Google News &amp; Wikipedia</text>
+  <text x="489" y="86" font-size="7.1" font-family="Times New Roman" fill="#000000">&#8226; DuckDuckGo / Tavily / Brave</text>
+
+  <line x1="177" y1="52" x2="195" y2="52" stroke="#000000" stroke-width="1.1" marker-end="url(#arr)"/>
+  <line x1="482" y1="52" x2="464" y2="52" stroke="#000000" stroke-width="1.1" marker-end="url(#arr)"/>
+
+  <!-- Tier 2: FastAPI Orchestrator -->
+  <rect x="92" y="112" width="496" height="44" rx="2" fill="#f7f7f7" stroke="#000000" stroke-width="1.1"/>
+  <rect x="92" y="112" width="496" height="15" fill="#d9d9d9" stroke="#000000" stroke-width="1.0"/>
+  <text x="340" y="122.5" font-size="7.8" font-weight="bold" text-anchor="middle" font-family="Times New Roman" fill="#000000">4. FASTAPI BACKEND ORCHESTRATOR (Async Workflow &amp; Status Polling)</text>
+  <text x="175" y="142" font-size="7.1" text-anchor="middle" font-family="Times New Roman">TF-IDF + Domain-Boost NLP</text>
+  <text x="175" y="151" font-size="6.7" text-anchor="middle" font-family="Times New Roman">(Keyword &amp; Sector Routing)</text>
+  <line x1="252" y1="130" x2="252" y2="152" stroke="#888888" stroke-width="0.8"/>
+  <text x="340" y="142" font-size="7.1" text-anchor="middle" font-family="Times New Roman">Selective Live Disk Cache</text>
+  <text x="340" y="151" font-size="6.7" text-anchor="middle" font-family="Times New Roman">(Caches Verified Live Hits Only)</text>
+  <line x1="428" y1="130" x2="428" y2="152" stroke="#888888" stroke-width="0.8"/>
+  <text x="508" y="142" font-size="7.1" text-anchor="middle" font-family="Times New Roman">Provenance &amp; Null-Safety</text>
+  <text x="508" y="151" font-size="6.7" text-anchor="middle" font-family="Times New Roman">(ReportLab Multi-Page PDF)</text>
+
+  <line x1="329.5" y1="94" x2="329.5" y2="110" stroke="#000000" stroke-width="1.1" marker-end="url(#arr)"/>
+  <line x1="575" y1="94" x2="520" y2="110" stroke="#000000" stroke-width="1.0" marker-end="url(#arr)"/>
+
+  <!-- Tier 3: Data, ML & Competitor, Financial & LLM -->
+  <rect x="12" y="176" width="206" height="92" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+  <rect x="12" y="176" width="206" height="17" fill="#d9d9d9" stroke="#000000" stroke-width="1.0"/>
+  <text x="115" y="187.5" font-size="7.8" font-weight="bold" text-anchor="middle" font-family="Times New Roman">5. DATABASE &amp; DATASETS</text>
+  <text x="19" y="204" font-size="7.1" font-family="Times New Roman">&#8226; MySQL (Local / Aiven Cloud)</text>
+  <text x="19" y="216" font-size="7.1" font-family="Times New Roman">&#8226; Crunchbase Exits (923 labelled)</text>
+  <text x="19" y="228" font-size="7.1" font-family="Times New Roman">&#8226; Unicorn Companies (1,037)</text>
+  <text x="19" y="240" font-size="7.1" font-family="Times New Roman">&#8226; Indian Startup Funding (3,044)</text>
+  <text x="19" y="252" font-size="7.1" font-family="Times New Roman">&#8226; Y Combinator Corpus (5,997+)</text>
+  <text x="19" y="264" font-size="7.1" font-family="Times New Roman">&#8226; MoSPI HCES 2023-24 &amp; IBEF</text>
+
+  <rect x="237" y="176" width="206" height="92" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+  <rect x="237" y="176" width="206" height="17" fill="#d9d9d9" stroke="#000000" stroke-width="1.0"/>
+  <text x="340" y="187.5" font-size="7.8" font-weight="bold" text-anchor="middle" font-family="Times New Roman">6. ML &amp; COMPETITOR ENGINE</text>
+  <text x="244" y="204" font-size="7.1" font-family="Times New Roman">&#8226; 20-Dim Feature Standardization</text>
+  <text x="244" y="216" font-size="7.1" font-family="Times New Roman">&#8226; Soft-Voting Classifier (GBDT+RF)</text>
+  <text x="244" y="228" font-size="7.1" font-family="Times New Roman">&#8226; 5 Multi-Output Regressors</text>
+  <text x="244" y="240" font-size="7.1" font-family="Times New Roman">&#8226; Haversine Radius Filter (1-50 km)</text>
+  <text x="244" y="252" font-size="7.1" font-family="Times New Roman">&#8226; ~110 m Coordinate + Name Dedupe</text>
+  <text x="244" y="264" font-size="7.1" font-family="Times New Roman">&#8226; Online Web + YC Corpus Match</text>
+
+  <rect x="462" y="176" width="206" height="92" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+  <rect x="462" y="176" width="206" height="17" fill="#d9d9d9" stroke="#000000" stroke-width="1.0"/>
+  <text x="565" y="187.5" font-size="7.8" font-weight="bold" text-anchor="middle" font-family="Times New Roman">7. FINANCIAL &amp; LLM SYNTHESIS</text>
+  <text x="469" y="204" font-size="7.1" font-family="Times New Roman">&#8226; India Financial &amp; Break-Even Engine</text>
+  <text x="469" y="216" font-size="7.1" font-family="Times New Roman">&#8226; HCES MPCE + IBEF + FEDAI FX</text>
+  <text x="469" y="228" font-size="7.1" font-family="Times New Roman">&#8226; NVIDIA (Primary) + Groq Failover</text>
+  <text x="469" y="240" font-size="7.1" font-family="Times New Roman">&#8226; Low-Temp Grounded Prompting</text>
+  <text x="469" y="252" font-size="7.1" font-family="Times New Roman">&#8226; SWOT, Business Model, Roadmap</text>
+  <text x="469" y="264" font-size="7.1" font-family="Times New Roman">&#8226; Labelled Template Fallback</text>
+
+  <line x1="210" y1="156" x2="140" y2="174" stroke="#000000" stroke-width="1.1" marker-end="url(#arr)"/>
+  <line x1="340" y1="156" x2="340" y2="174" stroke="#000000" stroke-width="1.1" marker-end="url(#arr)"/>
+  <line x1="470" y1="156" x2="540" y2="174" stroke="#000000" stroke-width="1.1" marker-end="url(#arr)"/>
+
+  <!-- Tier 4: Source-Labelled Outputs -->
+  <rect x="12" y="286" width="656" height="62" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+  <rect x="12" y="286" width="656" height="16" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+  <text x="340" y="297" font-size="7.8" font-weight="bold" text-anchor="middle" font-family="Times New Roman">8. SOURCE-LABELLED OUTPUTS &amp; REPORT GENERATION</text>
+
+  <rect x="22" y="308" width="122" height="32" rx="2" fill="#f7f7f7" stroke="#333333" stroke-width="0.8"/>
+  <text x="83" y="321" font-size="7.0" font-weight="bold" text-anchor="middle" font-family="Times New Roman">Viability Score</text>
+  <text x="83" y="332" font-size="6.6" text-anchor="middle" font-family="Times New Roman">77.30% Acc / 0.840 AUC</text>
+
+  <rect x="151" y="308" width="122" height="32" rx="2" fill="#f7f7f7" stroke="#333333" stroke-width="0.8"/>
+  <text x="212" y="321" font-size="7.0" font-weight="bold" text-anchor="middle" font-family="Times New Roman">Risk &amp; Feasibility</text>
+  <text x="212" y="332" font-size="6.6" text-anchor="middle" font-family="Times New Roman">4/4 Directional Checks</text>
+
+  <rect x="280" y="308" width="122" height="32" rx="2" fill="#f7f7f7" stroke="#333333" stroke-width="0.8"/>
+  <text x="341" y="321" font-size="7.0" font-weight="bold" text-anchor="middle" font-family="Times New Roman">Market &amp; Catchment</text>
+  <text x="341" y="332" font-size="6.6" text-anchor="middle" font-family="Times New Roman">HCES + IBEF Sizing</text>
+
+  <rect x="409" y="308" width="122" height="32" rx="2" fill="#f7f7f7" stroke="#333333" stroke-width="0.8"/>
+  <text x="470" y="321" font-size="7.0" font-weight="bold" text-anchor="middle" font-family="Times New Roman">Competitor Radar</text>
+  <text x="470" y="332" font-size="6.6" text-anchor="middle" font-family="Times New Roman">HERE/TomTom/OSM/YC</text>
+
+  <rect x="538" y="308" width="120" height="32" rx="2" fill="#f7f7f7" stroke="#333333" stroke-width="0.8"/>
+  <text x="598" y="321" font-size="7.0" font-weight="bold" text-anchor="middle" font-family="Times New Roman">Financials &amp; PDF</text>
+  <text x="598" y="332" font-size="6.6" text-anchor="middle" font-family="Times New Roman">Break-Even + ReportLab</text>
+
+  <line x1="115" y1="268" x2="115" y2="284" stroke="#000000" stroke-width="1.1" marker-end="url(#arr)"/>
+  <line x1="340" y1="268" x2="340" y2="284" stroke="#000000" stroke-width="1.1" marker-end="url(#arr)"/>
+  <line x1="565" y1="268" x2="565" y2="284" stroke="#000000" stroke-width="1.1" marker-end="url(#arr)"/>
+</svg>

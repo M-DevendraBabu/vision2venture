@@ -215,13 +215,18 @@ def get_business(
 
     # Generate or enrich with 25-sector business intelligence
     from app.services.business_intelligence import generate_business_model, generate_swot_analysis
+    from app.services.pricing_engine import PricingEngine
+    from app.models.analysis import FinancialAnalysis, Competitor
+
     context = {
         'id': idea.id,
         'title': idea.title,
         'description': idea.description,
         'industry': idea.industry,
         'country': idea.country,
+        'location': idea.location,
         'sector': idea.sector,
+        'business_type': idea.business_type,
         'pricing_model': idea.pricing_model,
         'target_customers': idea.target_customers,
         'budget': idea.budget,
@@ -229,6 +234,55 @@ def get_business(
     }
     bi_bm = generate_business_model(context)
     bi_swot = generate_swot_analysis(context)
+
+    # Dynamic Offline/Hybrid Pricing Plan (persisted in BusinessModel.pricing_data or computed on demand)
+    b_type = (idea.business_type or idea.sector or "online").lower()
+    pricing_plan = bm.pricing_data if (bm and getattr(bm, "pricing_data", None)) else None
+    if not pricing_plan:
+        fin_row = db.query(FinancialAnalysis).filter(FinancialAnalysis.idea_id == idea_id).first()
+        fin_dict = {
+            "rent_cost": float(fin_row.rent_cost) if fin_row and fin_row.rent_cost is not None else None,
+            "staff_cost": float(fin_row.staff_cost) if fin_row and fin_row.staff_cost is not None else None,
+            "utility_cost": float(fin_row.utility_cost) if fin_row and fin_row.utility_cost is not None else None,
+            "marketing_cost": float(fin_row.marketing_cost) if fin_row and fin_row.marketing_cost is not None else None,
+            "raw_material_cost": float(fin_row.raw_material_cost) if fin_row and fin_row.raw_material_cost is not None else None,
+            "daily_customers_estimate": int(fin_row.daily_customers_estimate) if fin_row and fin_row.daily_customers_estimate is not None else None,
+        } if fin_row else {}
+        comp_rows = db.query(Competitor).filter(Competitor.idea_id == idea_id).all()
+        comp_list = [
+            {
+                "name": c.name,
+                "distance_km": c.distance_km,
+                "location": c.location,
+                "pricing_details": c.pricing_details,
+                "data_sources": c.data_sources,
+                "source_label": c.source_label,
+                "evidence_status": c.evidence_status,
+                "data_freshness": c.data_freshness,
+            }
+            for c in comp_rows
+        ]
+        pricing_plan = PricingEngine.generate_pricing_plan(
+            context=context,
+            financial_record=fin_dict,
+            competitors=comp_list,
+        )
+        if bm:
+            try:
+                bm.pricing_data = pricing_plan
+                db.commit()
+            except Exception:
+                db.rollback()
+
+    is_offline_or_hybrid = (
+        b_type in ("offline", "hybrid")
+        or pricing_plan.get("classification", {}).get("delivery_mode") in ("offline", "hybrid")
+    )
+    resolved_pricing_tiers = (
+        pricing_plan.get("pricing_tiers", [])
+        if is_offline_or_hybrid
+        else bi_bm["pricing_tiers"]
+    )
 
     # Assemble Business Model with rich 9-pillar Lean Canvas & Unit Economics
     bm_dict = {
@@ -251,7 +305,9 @@ def get_business(
         "solution": bi_bm["solution"],
         "key_metrics": bi_bm["key_metrics"],
         "unfair_advantage": bi_bm["unfair_advantage"],
-        "pricing_tiers": bi_bm["pricing_tiers"]
+        "pricing_tiers": resolved_pricing_tiers,
+        "pricing_plan": pricing_plan,
+        "is_offline_pricing": is_offline_or_hybrid,
     }
 
     # Assemble SWOT with detailed impact annotations
@@ -275,6 +331,71 @@ def get_business(
     swot_dict["data_source"] = swot_source
 
     return {"status": "success", "data": {"business_model": bm_dict, "swot": swot_dict, "data_source": bm_source}}
+
+
+@router.post("/{idea_id}/pricing/recalculate")
+def recalculate_pricing(
+    idea_id: str,
+    payload: dict,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Recalculate business-specific pricing tiers and unit economics from user-edited assumptions."""
+    from app.services.pricing_engine import PricingEngine
+    from app.models.analysis import FinancialAnalysis, Competitor
+
+    idea = _verify_idea_ownership(idea_id, current_user, db)
+    bm = db.query(BusinessModel).filter(BusinessModel.idea_id == idea_id).first()
+    fin_row = db.query(FinancialAnalysis).filter(FinancialAnalysis.idea_id == idea_id).first()
+    comp_rows = db.query(Competitor).filter(Competitor.idea_id == idea_id).all()
+
+    fin_dict = {
+        "rent_cost": float(fin_row.rent_cost) if fin_row and fin_row.rent_cost is not None else None,
+        "staff_cost": float(fin_row.staff_cost) if fin_row and fin_row.staff_cost is not None else None,
+        "utility_cost": float(fin_row.utility_cost) if fin_row and fin_row.utility_cost is not None else None,
+        "marketing_cost": float(fin_row.marketing_cost) if fin_row and fin_row.marketing_cost is not None else None,
+        "raw_material_cost": float(fin_row.raw_material_cost) if fin_row and fin_row.raw_material_cost is not None else None,
+        "daily_customers_estimate": int(fin_row.daily_customers_estimate) if fin_row and fin_row.daily_customers_estimate is not None else None,
+    } if fin_row else {}
+    comp_list = [
+        {
+            "name": c.name,
+            "distance_km": c.distance_km,
+            "location": c.location,
+            "pricing_details": c.pricing_details,
+            "data_sources": c.data_sources,
+            "source_label": c.source_label,
+            "evidence_status": c.evidence_status,
+            "data_freshness": c.data_freshness,
+        }
+        for c in comp_rows
+    ]
+    context = {
+        "id": idea.id,
+        "title": idea.title,
+        "description": idea.description,
+        "industry": idea.industry,
+        "country": idea.country,
+        "location": idea.location,
+        "sector": idea.sector,
+        "business_type": idea.business_type,
+        "pricing_model": idea.pricing_model,
+        "budget": idea.budget,
+        "team_size": idea.team_size,
+    }
+    updated_plan = PricingEngine.generate_pricing_plan(
+        context=context,
+        financial_record=fin_dict,
+        competitors=comp_list,
+        overrides=payload or {},
+    )
+    if bm:
+        try:
+            bm.pricing_data = updated_plan
+            db.commit()
+        except Exception:
+            db.rollback()
+    return {"status": "success", "data": {"pricing_plan": updated_plan}}
 
 
 # ============================================================

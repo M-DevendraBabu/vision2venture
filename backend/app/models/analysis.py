@@ -127,6 +127,7 @@ class BusinessModel(Base):
     key_resources = Column(Text, nullable=False)
     cost_structure = Column(Text, nullable=False)
     detailed_explanation = Column(Text, nullable=False)
+    pricing_data = Column(JSON, nullable=True)
     data_source = Column(String(100), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 

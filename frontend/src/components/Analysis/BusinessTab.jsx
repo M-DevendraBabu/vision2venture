@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   FaBuilding, FaTable, FaProjectDiagram, FaCoins, FaHandshake,
   FaCheckCircle, FaExclamationTriangle, FaLightbulb, FaShieldAlt,
@@ -8,6 +8,7 @@ import {
 } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import SourceBadge from './SourceBadge';
+import { analysisAPI } from '../../services/api';
 
 // Universal 25-sector fallback intelligence repository for frontend resiliency
 const FRONTEND_BUSINESS_INTELLIGENCE = {
@@ -890,11 +891,104 @@ const getTierPricing = (tier, idx = 0, cycle = 'annual') => {
   };
 };
 
+const computeOfflineEconomicsClient = ({
+  unitVariableCost,
+  monthlyFixedCosts,
+  expectedMonthlyVolume,
+  targetProfitMarginPct,
+  customSellingPrice
+}) => {
+  const uvc = Math.max(0, Number(unitVariableCost) || 0);
+  const mfc = Math.max(0, Number(monthlyFixedCosts) || 0);
+  const vol = Number(expectedMonthlyVolume) || 0;
+  let margin = (Number(targetProfitMarginPct) || 0) / 100;
+  const warnings = [];
+  if (margin >= 0.95) {
+    margin = 0.9;
+    warnings.push('Target margin >= 95% capped at 90% for price calculation.');
+  } else if (margin < 0) {
+    margin = 0;
+    warnings.push('Negative target margin treated as 0% cost-recovery baseline.');
+  }
+  const hasCustom = customSellingPrice !== '' && customSellingPrice !== null && customSellingPrice !== undefined && !isNaN(Number(customSellingPrice)) && Number(customSellingPrice) >= 0;
+  if (vol <= 0) {
+    warnings.push('Expected monthly sales volume is 0; per-unit fixed allocation cannot be computed.');
+    const recPrice = margin < 1 ? uvc / (1 - margin) : uvc;
+    const sell = hasCustom ? Number(customSellingPrice) : recPrice;
+    const cm = sell - uvc;
+    return {
+      unit_variable_cost: Math.round(uvc * 100) / 100,
+      allocated_fixed_cost_per_unit: null,
+      total_unit_cost: null,
+      recommended_selling_price: Math.round(recPrice * 100) / 100,
+      selling_price: Math.round(sell * 100) / 100,
+      profit_per_unit: null,
+      profit_margin_pct: null,
+      monthly_revenue: 0,
+      total_monthly_operating_costs: Math.round(mfc * 100) / 100,
+      monthly_operating_profit: Math.round(-mfc * 100) / 100,
+      break_even_units: cm > 0 ? Math.ceil(mfc / cm) : null,
+      warnings
+    };
+  }
+  const allocFixed = mfc / vol;
+  const totalUnitCost = uvc + allocFixed;
+  const recPrice = totalUnitCost / (1 - margin);
+  const sell = hasCustom ? Number(customSellingPrice) : recPrice;
+  const profitPerUnit = sell - totalUnitCost;
+  const marginPct = sell > 0 ? (profitPerUnit / sell) * 100 : -100;
+  const monthlyRevenue = sell * vol;
+  const totalOpex = uvc * vol + mfc;
+  const monthlyProfit = monthlyRevenue - totalOpex;
+  const cm = sell - uvc;
+  const breakEvenUnits = cm > 0 ? (mfc > 0 ? Math.ceil(mfc / cm) : 0) : null;
+  if (cm <= 0) warnings.push('Selling price does not cover variable cost per unit (zero/negative contribution margin).');
+  else if (breakEvenUnits !== null && breakEvenUnits > vol * 3) warnings.push(`High break-even (${breakEvenUnits.toLocaleString('en-IN')} units vs. ${vol.toLocaleString('en-IN')} expected volume).`);
+  if (profitPerUnit < 0) warnings.push(`Operating at a unit loss of ₹${Math.abs(profitPerUnit).toFixed(2)}/unit.`);
+  return {
+    unit_variable_cost: Math.round(uvc * 100) / 100,
+    allocated_fixed_cost_per_unit: Math.round(allocFixed * 100) / 100,
+    total_unit_cost: Math.round(totalUnitCost * 100) / 100,
+    recommended_selling_price: Math.round(recPrice * 100) / 100,
+    selling_price: Math.round(sell * 100) / 100,
+    profit_per_unit: Math.round(profitPerUnit * 100) / 100,
+    profit_margin_pct: Math.round(marginPct * 100) / 100,
+    monthly_revenue: Math.round(monthlyRevenue * 100) / 100,
+    total_monthly_operating_costs: Math.round(totalOpex * 100) / 100,
+    monthly_operating_profit: Math.round(monthlyProfit * 100) / 100,
+    break_even_units: breakEvenUnits,
+    warnings
+  };
+};
+
 const BusinessTab = ({ data, idea }) => {
   const [activeSubTab, setActiveSubTab] = useState('canvas');
   const [selectedPlanIdx, setSelectedPlanIdx] = useState(1); // Default to middle plan
-  const [billingCycle, setBillingCycle] = useState('annual'); // 'monthly' or 'annual'
+  const [billingCycle, setBillingCycle] = useState('annual'); // 'monthly' or 'annual' (online SaaS only)
   const [swotFilter, setSwotFilter] = useState('all'); // 'all', 'strengths', 'weaknesses', 'opportunities', 'threats'
+  const [serverPricingPlan, setServerPricingPlan] = useState(null);
+  const [savingPricing, setSavingPricing] = useState(false);
+  const [editableAssumptions, setEditableAssumptions] = useState({
+    unitVariableCost: '',
+    monthlyFixedCosts: '',
+    expectedMonthlyVolume: '',
+    targetProfitMarginPct: '',
+    customSellingPrice: ''
+  });
+
+  const activePlanObj = serverPricingPlan || data?.business_model?.pricing_plan || data?.pricing_plan || null;
+  useEffect(() => {
+    if (activePlanObj?.assumptions) {
+      const a = activePlanObj.assumptions;
+      setEditableAssumptions({
+        unitVariableCost: a.unit_variable_cost ?? '',
+        monthlyFixedCosts: a.monthly_fixed_costs ?? '',
+        expectedMonthlyVolume: a.expected_monthly_volume ?? '',
+        targetProfitMarginPct: a.target_profit_margin_pct ?? 30,
+        customSellingPrice: a.custom_selling_price ?? ''
+      });
+    }
+  }, [activePlanObj?.generated_at]);
 
   if (!data && !idea) {
     return <div className="text-center p-8 animate-fade-in text-secondary">Loading business strategy...</div>;
@@ -1068,11 +1162,46 @@ const BusinessTab = ({ data, idea }) => {
   const safeSelectedIdx = (selectedPlanIdx >= 0 && selectedPlanIdx < pricingTiers.length) ? selectedPlanIdx : 0;
   const currentSelectedPlan = pricingTiers[safeSelectedIdx] || pricingTiers[0] || defaultFallbackTiers[0];
 
+  const isOfflineMode = Boolean(
+    bm.is_offline_pricing ||
+    sector === 'offline' ||
+    sector === 'hybrid' ||
+    (activePlanObj?.classification && !activePlanObj.classification.is_subscription)
+  );
+
   const handlePlanSelect = (idx) => {
     const validIdx = (idx >= 0 && idx < pricingTiers.length) ? idx : 0;
     setSelectedPlanIdx(validIdx);
     const plan = pricingTiers[validIdx] || pricingTiers[0] || defaultFallbackTiers[0];
-    toast.success(`Selected Plan: ${plan.tier} (${billingCycle === 'annual' ? 'Annual Billing' : 'Monthly Billing'})`);
+    toast.success(
+      isOfflineMode
+        ? `Selected Offering: ${plan.tier}`
+        : `Selected Plan: ${plan.tier} (${billingCycle === 'annual' ? 'Annual Billing' : 'Monthly Billing'})`
+    );
+  };
+
+  const handleRecalculateOnServer = async () => {
+    if (!ideaContext?.id) return;
+    setSavingPricing(true);
+    try {
+      const payload = {
+        unit_variable_cost: Number(editableAssumptions.unitVariableCost) || 0,
+        monthly_fixed_costs: Number(editableAssumptions.monthlyFixedCosts) || 0,
+        expected_monthly_volume: Number(editableAssumptions.expectedMonthlyVolume) || 0,
+        target_profit_margin: Number(editableAssumptions.targetProfitMarginPct) || 0,
+        custom_selling_price: editableAssumptions.customSellingPrice !== '' ? Number(editableAssumptions.customSellingPrice) : null
+      };
+      const res = await analysisAPI.recalculatePricing(ideaContext.id, payload);
+      const updated = res?.data?.data?.pricing_plan;
+      if (updated) {
+        setServerPricingPlan(updated);
+        toast.success('Pricing assumptions recalculated & saved.');
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.detail || 'Failed to save pricing assumptions.');
+    } finally {
+      setSavingPricing(false);
+    }
   };
 
   return (
@@ -1468,7 +1597,254 @@ const BusinessTab = ({ data, idea }) => {
       {/* ============================================================ */}
       {/* SUB-TAB 3: RECOMMENDED TIERED PRICING & UNIT ECONOMICS      */}
       {/* ============================================================ */}
-      {activeSubTab === 'monetize' && (
+      {activeSubTab === 'monetize' && isOfflineMode && activePlanObj && (() => {
+        const cls = activePlanObj.classification || {};
+        const offlineTiers = Array.isArray(activePlanObj.pricing_tiers) ? activePlanObj.pricing_tiers : [];
+        const liveEcon = computeOfflineEconomicsClient(editableAssumptions);
+        const compIntel = activePlanObj.competitor_intelligence || {};
+        const verifiedComps = Array.isArray(compIntel.verified_competitor_prices) ? compIntel.verified_competitor_prices : [];
+        const estRange = compIntel.estimated_market_price_range || {};
+
+        return (
+          <div className="animate-fade-in">
+            {/* 1. BUSINESS CLASSIFICATION & PRICING UNIT BANNER */}
+            <div className="pricing-header-row" style={{ marginBottom: '1rem' }}>
+              <div>
+                <h4 className="pricing-section-title">
+                  <FaCreditCard style={{ color: '#10b981' }} /> Dynamic Business-Specific Pricing Architecture (₹ INR)
+                </h4>
+                <p className="pricing-section-sub">
+                  <strong>Category:</strong> {cls.business_category} &bull; <strong>Subcategory:</strong> {cls.subcategory} &bull; <strong>Model:</strong> {cls.revenue_model} &bull; <strong>Primary Unit:</strong> <code>{cls.pricing_unit}</code>
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <span className="biz-selected-plan-badge" style={{ position: 'static' }}>
+                  {activePlanObj.confidence || 'Preliminary'}
+                </span>
+                {activePlanObj.is_planning_assumption && (
+                  <span className="biz-pricing-badge-popular" style={{ position: 'static', background: '#f59e0b', color: '#fff' }}>
+                    PLANNING ASSUMPTION
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* 2. BUSINESS-SPECIFIC OFFERINGS / TIERS (NO SUBSCRIPTION TOGGLE) */}
+            <div className="biz-pricing-grid">
+              {offlineTiers.map((tier, idx) => {
+                const features = Array.isArray(tier.features) ? tier.features : [];
+                const isSelected = selectedPlanIdx === idx;
+                return (
+                  <div
+                    key={idx}
+                    onClick={() => setSelectedPlanIdx(idx)}
+                    className={`biz-pricing-card ${tier.popular ? 'featured' : ''} ${isSelected ? 'selected' : ''}`}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    {isSelected && (
+                      <span className="biz-selected-plan-badge"><FaCheck /> Active Offering</span>
+                    )}
+                    {!isSelected && tier.popular && (
+                      <span className="biz-pricing-badge-popular">Core Offering</span>
+                    )}
+                    <div className="biz-tier-name">{tier.tier}</div>
+                    <div className="biz-tier-target">{tier.target}</div>
+
+                    <div className="biz-tier-price-box">
+                      <div className="biz-tier-main-price-row">
+                        <span className="biz-tier-price">{tier.price_display || `₹${Number(tier.recommended_price || 0).toLocaleString('en-IN')}`}</span>
+                        <span className="biz-tier-period">{tier.pricing_unit}</span>
+                      </div>
+                      <div className="biz-tier-cycle-note">
+                        Est. Cost: ₹{tier.estimated_cost ?? 'N/A'} &bull; Profit: ₹{tier.profit_per_unit ?? 'N/A'} ({tier.profit_margin_pct ?? 'N/A'}%)
+                      </div>
+                    </div>
+
+                    <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '0.6rem' }}>{tier.description}</p>
+
+                    <ul className="biz-tier-features">
+                      {features.map((feat, fIdx) => (
+                        <li key={fIdx} className="biz-tier-feature-item">
+                          <FaCheckCircle style={{ color: isSelected ? '#10b981' : '#0284c7' }} /> {feat}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', borderTop: '1px solid rgba(148,163,184,0.2)', paddingTop: '0.5rem', marginTop: '0.5rem' }}>
+                      <strong>Justification:</strong> {tier.business_justification}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* 3. INTERACTIVE FINANCIAL BREAKDOWN & ASSUMPTION EDITOR */}
+            <div className="glass-card p-md" style={{ marginTop: '1.25rem', borderLeft: '4px solid #10b981' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '0.85rem' }}>
+                <h4 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: '#059669' }}>
+                  <FaBalanceScale /> Interactive Financial Breakdown &amp; Assumption Editor ({cls.pricing_unit})
+                </h4>
+                <button
+                  onClick={handleRecalculateOnServer}
+                  disabled={savingPricing}
+                  className="plan-confirm-btn"
+                  style={{ padding: '0.45rem 0.9rem', fontSize: '0.85rem' }}
+                >
+                  {savingPricing ? 'Saving...' : 'Save & Recalculate'}
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '10px', marginBottom: '1rem' }}>
+                <label style={{ fontSize: '0.8rem' }}>
+                  Unit Variable Cost (₹)
+                  <input
+                    type="number"
+                    min="0"
+                    className="form-input"
+                    value={editableAssumptions.unitVariableCost}
+                    onChange={(e) => setEditableAssumptions((p) => ({ ...p, unitVariableCost: e.target.value }))}
+                  />
+                </label>
+                <label style={{ fontSize: '0.8rem' }}>
+                  Monthly Fixed Costs (₹)
+                  <input
+                    type="number"
+                    min="0"
+                    className="form-input"
+                    value={editableAssumptions.monthlyFixedCosts}
+                    onChange={(e) => setEditableAssumptions((p) => ({ ...p, monthlyFixedCosts: e.target.value }))}
+                  />
+                </label>
+                <label style={{ fontSize: '0.8rem' }}>
+                  Monthly Sales Volume ({cls.pricing_unit})
+                  <input
+                    type="number"
+                    min="0"
+                    className="form-input"
+                    value={editableAssumptions.expectedMonthlyVolume}
+                    onChange={(e) => setEditableAssumptions((p) => ({ ...p, expectedMonthlyVolume: e.target.value }))}
+                  />
+                </label>
+                <label style={{ fontSize: '0.8rem' }}>
+                  Target Profit Margin (%)
+                  <input
+                    type="number"
+                    min="0"
+                    max="94"
+                    className="form-input"
+                    value={editableAssumptions.targetProfitMarginPct}
+                    onChange={(e) => setEditableAssumptions((p) => ({ ...p, targetProfitMarginPct: e.target.value }))}
+                  />
+                </label>
+                <label style={{ fontSize: '0.8rem' }}>
+                  Custom Selling Price (₹ optional)
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder={`Auto: ₹${liveEcon.recommended_selling_price}`}
+                    className="form-input"
+                    value={editableAssumptions.customSellingPrice}
+                    onChange={(e) => setEditableAssumptions((p) => ({ ...p, customSellingPrice: e.target.value }))}
+                  />
+                </label>
+              </div>
+
+              {liveEcon.warnings?.length > 0 && (
+                <div style={{ background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.4)', borderRadius: '8px', padding: '0.6rem 0.8rem', marginBottom: '0.85rem', fontSize: '0.83rem' }}>
+                  {liveEcon.warnings.map((w, i) => (
+                    <div key={i}><FaExclamationTriangle style={{ color: '#d97706', marginRight: '6px' }} />{w}</div>
+                  ))}
+                </div>
+              )}
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: '10px' }}>
+                <div className="glass-card p-sm">
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Selling Price</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>₹{Number(liveEcon.selling_price || 0).toLocaleString('en-IN')}</div>
+                </div>
+                <div className="glass-card p-sm">
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Total Unit Cost</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{liveEcon.total_unit_cost !== null ? `₹${liveEcon.total_unit_cost.toLocaleString('en-IN')}` : 'N/A (0 vol)'}</div>
+                </div>
+                <div className="glass-card p-sm">
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Profit / Unit</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700, color: (liveEcon.profit_per_unit ?? 0) >= 0 ? '#10b981' : '#ef4444' }}>
+                    {liveEcon.profit_per_unit !== null ? `₹${liveEcon.profit_per_unit.toLocaleString('en-IN')}` : 'N/A'}
+                  </div>
+                </div>
+                <div className="glass-card p-sm">
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Profit Margin</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{liveEcon.profit_margin_pct !== null ? `${liveEcon.profit_margin_pct}%` : 'N/A'}</div>
+                </div>
+                <div className="glass-card p-sm">
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Monthly Revenue</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>₹{Number(liveEcon.monthly_revenue || 0).toLocaleString('en-IN')}</div>
+                </div>
+                <div className="glass-card p-sm">
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Monthly Operating Profit</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700, color: liveEcon.monthly_operating_profit >= 0 ? '#10b981' : '#ef4444' }}>
+                    ₹{Number(liveEcon.monthly_operating_profit || 0).toLocaleString('en-IN')}
+                  </div>
+                </div>
+                <div className="glass-card p-sm">
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Break-Even Quantity</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{liveEcon.break_even_units !== null ? `${liveEcon.break_even_units.toLocaleString('en-IN')} units` : 'Unreachable'}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* 4. COMPETITOR PRICE INTELLIGENCE & COST PROVENANCE */}
+            <div className="biz-economics-grid" style={{ marginTop: '1rem' }}>
+              <div className="glass-card p-md" style={{ borderLeft: '4px solid #0ea5e9' }}>
+                <h4 style={{ color: '#0284c7', marginBottom: '0.6rem', fontSize: '1rem' }}>
+                  Competitor Price Intelligence
+                </h4>
+                <p style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.4rem' }}>
+                  {compIntel.status_message || 'Competitor pricing data unavailable.'}
+                </p>
+                {verifiedComps.length > 0 && (
+                  <ul className="biz-list" style={{ marginBottom: '0.5rem' }}>
+                    {verifiedComps.map((vc, i) => (
+                      <li key={i} className="biz-list-item">
+                        <span><strong>{vc.competitor_name}:</strong> {vc.price_info} ({vc.source}, {vc.retrieved_at})</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
+                  <strong>Nearby Discovered Competitors:</strong> {compIntel.nearby_competitors_count || 0} within {compIntel.geographic_relevance?.radius_km || 5} km ({compIntel.geographic_relevance?.location}). {compIntel.geographic_relevance?.note}
+                </p>
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
+                  <strong>{estRange.source_label}:</strong> ₹{estRange.min} – ₹{estRange.max} {estRange.unit}
+                </p>
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <strong>Strategic Recommendation:</strong> {compIntel.strategic_positioning}
+                </p>
+              </div>
+
+              <div className="glass-card p-md" style={{ borderLeft: '4px solid #8b5cf6' }}>
+                <h4 style={{ color: '#7c3aed', marginBottom: '0.6rem', fontSize: '1rem' }}>
+                  Cost Sources &amp; Confidence Transparency
+                </h4>
+                <ul className="biz-list">
+                  {(activePlanObj.cost_sources || []).map((cs, i) => (
+                    <li key={i} className="biz-list-item">
+                      <span><strong>{cs.item}:</strong> {cs.value} — <em>{cs.source}</em></span>
+                    </li>
+                  ))}
+                </ul>
+                {activePlanObj.missing_inputs_guidance?.length > 0 && (
+                  <div style={{ marginTop: '0.6rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <strong>Inputs needed for higher confidence:</strong> {activePlanObj.missing_inputs_guidance.join('; ')}.
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {activeSubTab === 'monetize' && (!isOfflineMode || !activePlanObj) && (
         <div className="animate-fade-in">
           
           <div className="pricing-header-row">

@@ -1,0 +1,258 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black
+}
+
+\begin{document}
+
+\title{Vision2Venture: AI-Driven Business Intelligence\\and Startup Strategy Platform}
+
+\author{
+\IEEEauthorblockN{Bhavana Munaga}
+\IEEEauthorblockA{Computer Science and Engineering\\
+\textit{Vignan's LARA Institute of Technology and Science}\\
+Vadlamudi, AP, India\\
+munagabhavana5@gmail.com}
+\and
+\IEEEauthorblockN{Motupalli Devendra Babu}
+\IEEEauthorblockA{Computer Science and Engineering\\
+\textit{Vignan's LARA Institute of Technology and Science}\\
+Vadlamudi, AP, India\\
+devendrababumotupalli@gmail.com}
+\and
+\IEEEauthorblockN{Mudavath Nagalakshmi}
+\IEEEauthorblockA{Computer Science and Engineering\\
+\textit{Vignan's LARA Institute of Technology and Science}\\
+Vadlamudi, AP, India\\
+nagalakshmimudavath3108@gmail.com}
+\and
+\IEEEauthorblockN{Osuri Yaswanth}
+\IEEEauthorblockA{Computer Science and Engineering\\
+\textit{Vignan's LARA Institute of Technology and Science}\\
+Vadlamudi, AP, India\\
+yaswanthosuri55@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Many early-stage ventures close within their initial years due to miscalibrated demand, rapid capital depletion, or strong nearby competition. Conventional screening tools typically fit a single classifier to static historical records and emit one coarse label, offering founders limited diagnostic insight and no transparency regarding data origins. This paper presents \textbf{Vision2Venture}, a deployed full-stack decision-support platform that explicitly separates measured facts from analytical estimates. Prior to model inference, asynchronous collectors assemble live public signals---search interest trajectories, national economic indicators, sector news, and nearby competitors---to ground a natural-language parser, a six-model \texttt{scikit-learn} suite, and a rule-based Indian financial engine anchored in official household spending and sector statistics. Every output field carries a source badge (\textit{Real Data}, \textit{AI-Grounded}, \textit{Benchmark}, or \textit{Fallback}), and metrics lacking genuine evidence remain \texttt{null} rather than being fabricated. Evaluated on 923 Crunchbase firms with resolved outcomes, a soft-voting ensemble of gradient boosting and random forest distinguishes acquired firms from closed ones with 77.30\% hold-out accuracy ($n = 185$), 75.95\% $\pm$ 3.32\% five-fold cross-validation accuracy, an F1-score of 0.833, and an ROC-AUC of 0.840, surpassing the 64.68\% dataset majority-class baseline (64.86\% on the hold-out split). Five parallel multi-output regressors score risk, feasibility, investor readiness, market opportunity, and break-even horizon, passing all four directional sanity checks.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Startup viability prediction, ensemble learning, data provenance, live data grounding, geospatial competitor clustering, multi-output regression, Indian market sizing.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Early-stage enterprises drive regional employment, commercialize academic research, and stimulate market competition, prompting governments and incubators to support young firms through grants, tax incentives, and regulatory sandboxes \cite{mason2013}. Conventional startup evaluation relies on manual due diligence by angel investors, venture funds, and lenders, which is time-consuming and susceptible to cognitive bias when screening hundreds of proposals. To improve speed and consistency, computational approaches have framed venture assessment using historical startup registries, statistical ratio analysis, structured founder and funding attributes, and supervised machine learning classifiers \cite{zbikowski2021,xiang2012,dellermann2020,misra2023}.
+
+Despite promising classification performance on historical benchmarks, existing computational screening systems exhibit several practical limitations. Models trained exclusively on static historical datasets cannot sense present-day search demand, shifting macroeconomic conditions, or recent industry news. Purely tabular pipelines also overlook physical geography, even though street-level proximity to competing businesses strongly influences offline and hybrid ventures. Moreover, many prior systems emit a single binary or status label without multi-dimensional diagnostics, lack transparent data provenance distinguishing measured facts from model estimates, and offer limited support for regional economic sizing, financial planning, and strategic decision-making.
+
+Motivated by these gaps, this work introduces Vision2Venture, a full-stack decision-support platform engineered to separate verified external evidence from model-driven estimates. Before inference begins, a keyless-first grounding pipeline fetches Google Trends interest, World Bank macroeconomic indicators, Google News headlines, Wikipedia summaries, HERE/TomTom/OpenStreetMap places, and Y Combinator profiles. A rule-based Indian market engine anchors local catchment and unit-economics estimates in official MoSPI/NSO HCES 2023--24 household consumption shares \cite{mospi2024}, IBEF sector reports \cite{ibef2024}, and FEDAI exchange rates while tagging internal cost heuristics as \texttt{PLANNING ASSUMPTION}. Around this evidence layer, a six-model \texttt{scikit-learn} suite pairs a 20-feature soft-voting exit classifier with five multi-output regressors for risk, feasibility, investor readiness, market opportunity, and break-even horizon, complemented by a dual-mode geospatial and web competitor discovery engine. Deployed through a React/Vite nine-tab interface and a FastAPI orchestrator featuring TF-IDF keyword parsing, signal-constrained LLM synthesis, an AI co-founder chatbot, per-field source badges, and ReportLab PDF export, Vision2Venture transforms opaque screening into an auditable strategic workflow.
+
+\section{Related Work and Data Foundations}
+
+\subsection{Related Work}
+Research on predicting startup outcomes falls into two primary groups. The first group treats venture evaluation as supervised classification over company profiles, typically employing tree-based or gradient-boosted models trained on Crunchbase-derived records \cite{zbikowski2021,xiang2012}. Dellermann et al.\ \cite{dellermann2020} extended structured attributes with expert rules and textual descriptions in a hybrid intelligence framework. The second group applies unsupervised clustering prior to neural classification; for instance, Misra et al.\ \cite{misra2023} replaced Euclidean distance in $k$-means with a radial-basis-function kernel and trained a multilayer artificial neural network on Crunchbase records across four statuses: \textit{Operating}, \textit{Acquired}, \textit{Closed}, and \textit{IPO}.
+
+Both streams relied on static historical snapshots and therefore could not incorporate live search interest, regional consumer spending, or street-level competitors. Furthermore, four-way status splits are heavily skewed toward still-operating firms, allowing models to achieve high headline accuracy without resolving whether invested capital was returned or lost. Accordingly, the proposed framework retains a tree-ensemble core trained strictly on firms with resolved outcomes, and surrounds it with live public signals, Indian benchmarks, and explicit provenance tracking.
+
+\subsection{Data Corpus}
+Table~\ref{tab:corpus} summarizes all datasets, official releases, and live services integrated into the platform. Because only the Crunchbase dataset records terminal venture outcomes, it serves exclusively for ground-truth classification. Retaining only resolved enterprises (acquired or closed) yields 923 records coded $y = 1$ for acquired and $y = 0$ for closed, excluding still-operating firms to align the prediction target directly with capital return versus closure.
+
+\begin{table}[t]
+\centering
+\caption{Datasets, Official Reports, and Live Services}
+\label{tab:corpus}
+\begin{tabular}{@{}p{0.25\linewidth}p{0.26\linewidth}p{0.40\linewidth}@{}}
+\toprule
+\textbf{Source} & \textbf{Scale} & \textbf{Role in the Platform} \\
+\midrule
+Crunchbase exits & 923 firms (597 acquired, 326 closed); 49 attributes & Trains and tests the success classifier; calibrates risk, feasibility, and investor models \\
+Unicorn companies & 1,037 firms; 13 attributes & Calibrates market and financial regressors \\
+Indian startup funding & 3,044 deals; 10 attributes & Sector and city funding benchmarks \\
+Y Combinator corpus & 5,997 firms (19,981 CSV rows); 23 attributes & Knowledge base for online competitors \\
+MoSPI HCES, IBEF, FEDAI & 2023--24 official releases & Household spending shares, sector size/growth, exchange rates \\
+Live public services & Seven services & Trends, macro data, news, encyclopedia, places, web search \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Preprocessing and Feature Engineering}
+Real venture tables contain missing entries, skewed capital distributions, and heterogeneous schemas. Missing numerical fields receive conservative default values, while nominal sector (AI, Climate, Crypto, Ecommerce, Fintech, Health, and SaaS), investor type (venture capital or angel), and top-500 founder indicators are label-encoded. Ten operational efficiency ratios---such as revenue per unit of burn and burn per team member---are then synthesized, with per-sector capital scale derived solely from training totals to prevent train--serve skew. All 20 features listed in Table~\ref{tab:features} are standardized via \texttt{StandardScaler} \cite{pedregosa2011}.
+
+\begin{table}[t]
+\centering
+\caption{The 20-Dimensional Feature Space}
+\label{tab:features}
+\begin{tabular}{@{}p{0.25\linewidth}p{0.68\linewidth}@{}}
+\toprule
+\textbf{Group} & \textbf{Features} \\
+\midrule
+Core inputs (7) & \texttt{funding\_rounds}, \texttt{founder\_experience\_years}, \texttt{team\_size}, \texttt{market\_size\_billion}, \texttt{product\_traction\_users}, \texttt{burn\_rate\_million}, \texttt{revenue\_million} \\
+Encoded categoricals (3) & \texttt{sector\_encoded} (seven sectors), \texttt{investor\_encoded}, \texttt{founder\_encoded} \\
+Efficiency and scale ratios (10) & \texttt{funding\_efficiency}, \texttt{revenue\_per\_user}, \texttt{burn\_ratio}, \texttt{traction\_per\_team}, \texttt{market\_capture\_ratio}, \texttt{experience\_x\_rounds}, \texttt{burn\_per\_team}, \texttt{funding\_per\_round}, \texttt{revenue\_efficiency}, \texttt{market\_per\_employee} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Architecture}
+Fig.~\ref{fig:arch} illustrates the end-to-end organization and execution workflow of Vision2Venture. One design invariant governs the architecture: collected public evidence, learned model scores, rule-based financial estimates, and language-model narratives remain strictly separated and explicitly tagged.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig1_architecture.pdf}
+\caption{System architecture and execution workflow of the Vision2Venture platform from user submission to source-labelled outputs.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Orchestration and Provenance}
+The client interface is built with React 18 and Vite. Users authenticate via JWT accounts, Google OAuth, or email one-time codes, submit venture parameters, and inspect results across a nine-tab dashboard (\textit{Overview, Market, Competitors, Technology, Business Model, Financial, Risk, Roadmap,} and \textit{Report}) featuring a Leaflet competitor map, Chart.js visualizations, and an AI co-founder chatbot. On the server, FastAPI persists records in MySQL (local or Aiven Cloud), executes the analysis asynchronously with client polling, and compiles multi-page PDF reports via ReportLab.
+
+Every API field carries a source tag rendered as a UI badge (\textit{Real Data}, \textit{AI-Grounded}, \textit{Benchmark}, or \textit{Fallback}). When an external signal is unavailable or rate-limited, dependent metrics remain \texttt{null} and the interface flags the estimate as unavailable rather than substituting fabricated constants.
+
+\subsection{Language Parsing and Live Grounding}
+Upon submission, a custom TF-IDF natural-language parser extracts unigram and bigram domain keywords using stop-word filtering and industry domain boosting, routing the venture to an \textit{online}, \textit{offline}, or \textit{hybrid} path. Before machine learning or language-model execution, asynchronous collectors fetch keyword momentum from Google Trends, national GDP, population, and Internet penetration from the World Bank, sector headlines from Google News, and competitor summaries from Wikipedia. Rate-limited or unavailable sources return clearly labelled baselines. Genuinely live responses are cached on disk for repeatability, whereas failed calls are never cached so subsequent runs can recover real data.
+
+\subsection{Geospatial and Web Competitor Discovery}
+For \textit{offline} and \textit{hybrid} ventures, the system geocodes the target address and queries HERE Discover, TomTom Search, and OpenStreetMap via the Overpass API \cite{haklay2008} (prioritizing commercial POIs over crowd-sourced entries as $\text{HERE} > \text{TomTom} > \text{OSM}$) within a user-specified radius $R \in [1, 50]\text{ km}$. Geodesic distance $d$ from the venture $(\phi_0, \lambda_0)$ to candidate $(\phi_j, \lambda_j)$ is computed via the spherical Haversine formula:
+\begin{align}
+a &= \sin^2\!\left(\frac{\Delta\phi}{2}\right) + \cos\phi_0 \cos\phi_j \sin^2\!\left(\frac{\Delta\lambda}{2}\right), \\
+d &= 2R_{\text{earth}} \arcsin(\sqrt{a}),
+\end{align}
+where $R_{\text{earth}}$ denotes Earth's radius. Candidates beyond $R$ are discarded, and cross-provider duplicates sharing a normalized business name within a 3-decimal coordinate grid ($\sim$110 m) are merged into a canonical profile with multi-source provenance. For \textit{online} ventures, live web search (DuckDuckGo, Tavily, or Brave) is combined with Y Combinator corpus matching and Wikipedia enrichment.
+
+\subsection{Soft-Voting Success Classifier}
+The viability classifier averages predicted probabilities from two complementary tree ensembles. Gradient-boosted decision trees (GBDT) \cite{friedman2001} construct an additive sequence:
+\begin{equation}
+F_m(x) = F_{m-1}(x) + \gamma_m h_m(x),
+\end{equation}
+where each shallow tree $h_m$ fits the negative gradient of logistic loss on residual errors. Random forests (RF) \cite{breiman2001} average decorrelated bootstrap trees splitting on Gini impurity:
+\begin{equation}
+I_G = 1 - \sum_{c \in \{0,1\}} p_c^2.
+\end{equation}
+The ensemble emits an equal-weight soft-voting probability:
+\begin{equation}
+P(y = 1 \mid x) = 0.50 P_{\text{GB}}(y = 1 \mid x) + 0.50 P_{\text{RF}}(y = 1 \mid x).
+\end{equation}
+Ventures reaching $P(y=1 \mid x) \ge 0.50$ are classified as likely acquired (120 GBDT trees, depth 4, learning rate 0.08; 120 RF trees, depth 5).
+
+\subsection{Multi-Output Regressors and Indian Financial Engine}
+Five parallel \texttt{MultiOutputRegressor} models built on gradient-boosted regressors (100 trees, depth 3) quantify risk (technical, market, competition, financial, operational), feasibility (market, technical, financial, innovation), investor readiness (scalability, innovation, business model, market fit), market opportunity, and financial projections (revenue ratio, cost ratio, ROI, profit margin, break-even months). In the training pipeline, risk, feasibility, and investor regressors fit observed Crunchbase milestone and survival indicators, whereas market and financial regressors calibrate against Unicorn and sector benchmarks; because pre-revenue ventures lack measured ground truth, Section~IV validates them directionally. An overall score combines feasibility $F$, market $M$, investor readiness $I$, and risk $R$:
+\begin{equation}
+S = 0.30F + 0.30M + 0.25I + 0.15(100 - R).
+\end{equation}
+For Indian deployments, catchment sizing and unit economics incorporate state-level monthly per-capita expenditure from MoSPI HCES 2023--24 \cite{mospi2024}, sector benchmarks from IBEF \cite{ibef2024}, and FEDAI exchange rates, tagging internal cost heuristics as \texttt{PLANNING ASSUMPTION}.
+
+\subsection{Language-Model Synthesis}
+Narrative sections (market commentary, SWOT analysis, business model canvas, and roadmap) are generated by NVIDIA-hosted endpoints as primary with Groq (\texttt{qwen/qwen3.8-27b}) as failover. Prompts are restricted to collected live signals at low temperature ($0.3$) to curb hallucination, falling back to labelled templates when unreachable. The AI co-founder chatbot reads the persisted analysis to keep follow-up answers grounded in the venture's metrics.
+
+\section{Experimental Results and Discussion}
+All experiments were executed in Python 3.11 with \texttt{scikit-learn}, \texttt{pandas}, and \texttt{NumPy} via the reproducible \texttt{evaluate\_models.py} benchmark.
+
+\subsection{Success Classification}
+The classifier was evaluated on a stratified 20\% hold-out split ($n = 185$) and five-fold cross-validation across all 923 labelled firms. Table~\ref{tab:metrics} reports the classification metrics, Fig.~\ref{fig:perf} compares accuracy against both the full-dataset majority baseline (64.68\%, $N = 923$) and the hold-out majority share (64.86\%, $n = 185$), and Fig.~\ref{fig:cm} presents the hold-out confusion matrix.
+
+\begin{table}[t]
+\centering
+\caption{Success Classifier Performance on 923 Labelled Firms}
+\label{tab:metrics}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Hold-out accuracy ($n = 185$) & 77.30\% \\
+Five-fold CV accuracy ($N = 923$) & 75.95\% $\pm$ 3.32\% \\
+Precision (acquired class) & 79.55\% \\
+Recall (acquired class) & 87.50\% \\
+F1-score (acquired class) & 0.833 \\
+ROC-AUC & 0.840 \\
+Dataset majority-class baseline ($N = 923$) & 64.68\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig2_model_performance.pdf}
+\caption{Classifier accuracy across hold-out ($n=185$) and five-fold CV ($N=923$) protocols compared against majority-class baselines.}
+\label{fig:perf}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/fig3_confusion_matrix.pdf}
+\caption{Hold-out confusion matrix heatmap ($n = 185$) showing predicted versus actual terminal outcomes.}
+\label{fig:cm}
+\end{figure}
+
+On unseen hold-out records, the ensemble reaches 77.30\% accuracy (+12.44 percentage points above the 64.86\% hold-out majority share) with an ROC-AUC of 0.840, indicating reliable ranking separability. While recall for acquired firms is high (87.50\%), closed-class precision and recall are lower (0.72 and 0.58, with 27 of 65 closed firms predicted as acquired), reflecting the 65/35 class imbalance. Practically, an acquisition prediction should be interpreted as a relative ranking signal rather than a guarantee of profitability or financial return. As summarized in Table~\ref{tab:scope}, four-status evaluations that include still-operating firms \cite{misra2023} address a fundamentally different task and are not directly comparable.
+
+\begin{table}[t]
+\centering
+\caption{Scope Comparison with Prior Work}
+\label{tab:scope}
+\begin{tabular}{@{}p{0.25\linewidth}p{0.34\linewidth}p{0.30\linewidth}@{}}
+\toprule
+\textbf{Approach} & \textbf{Target Formulation} & \textbf{Reported Accuracy} \\
+\midrule
+Majority baseline & Two classes, resolved exits ($N=923$) & 64.68\% \\
+Misra et al.\ \cite{misra2023} & Four statuses incl.\ \textit{Operating} & Different task; not comparable \\
+Vision2Venture & Two classes, resolved exits ($n=185$) & 77.30\% (AUC 0.840) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Behavioural Validation of the Regressors}
+Because pre-revenue ventures lack independent ground-truth labels for multi-dimensional scoring, the continuous regressors are evaluated through a directional sanity check comparing two contrasting example profiles: a well-funded logistics-analytics SaaS venture and a small undifferentiated retail shop (Fig.~\ref{fig:sw}). All four directional checks pass, confirming higher feasibility (83.3 vs.\ 64.4), investor readiness (70.4 vs.\ 65.0), and market opportunity (75.2 vs.\ 65.0) alongside lower overall risk (40.3 vs.\ 52.1) for the stronger profile. This check verifies input responsiveness rather than calibrated real-world accuracy.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig4_strong_vs_weak.pdf}
+\caption{Directional sanity check comparing strong versus weak example venture profiles across four scored dimensions.}
+\label{fig:sw}
+\end{figure}
+
+\subsection{Feature Importance}
+Fig.~\ref{fig:imp} summarizes approximate mean decrease in Gini impurity across the classifier's 20-feature space. Engineered efficiency ratios---\texttt{revenue\_efficiency} ($\sim$20\%), \texttt{experience\_x\_rounds} ($\sim$15\%), \texttt{funding\_efficiency} ($\sim$12\%), and \texttt{traction\_per\_team} ($\sim$9\%)---dominate model splits, whereas raw \texttt{funding\_rounds} contributes roughly 1\%. These values describe internal tree-split reliance rather than causal drivers of venture survival.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig5_feature_importance.pdf}
+\caption{Approximate impurity-based feature importance across leading classifier inputs (descriptive of model splits, not causal).}
+\label{fig:imp}
+\end{figure}
+
+\subsection{Reproducibility and Limitations}
+Selective caching of live responses and low-temperature LLM prompting support repeatable runs, yet several limitations remain. Only the binary exit classifier is validated against real terminal outcomes; market and financial projections for pre-revenue ideas remain template-based estimates. In \texttt{evaluate\_models.py}, \texttt{StandardScaler} is fit across all 923 records prior to splitting, introducing a minor preprocessing leakage caveat. Training data reflect resolved historical firms that may differ from newly submitted concepts, and conservative missing-value defaults introduce ratio uncertainty. External services such as Google Trends may be rate-limited on cloud hosts, triggering labelled fallbacks. Finally, competitor identities and coordinates are real, whereas qualitative strengths are LLM-inferred, and the 0.50 threshold favors acquired-class recall over closed-class recall.
+
+\section{Conclusion and Future Work}
+This work presented Vision2Venture, a business intelligence and startup strategy platform that separates verifiable external evidence from analytical estimates. By integrating a 20-feature soft-voting ensemble (77.30\% hold-out accuracy, 0.840 ROC-AUC on resolved Crunchbase exits), five directionally validated multi-output regressors, Haversine-based geospatial competitor discovery, MoSPI/IBEF Indian market sizing, and live public signals with per-field provenance badges, the platform delivers an inspectable and transparent screening workflow.
+
+Future work will focus on three directions: collecting longitudinal startup outcomes to calibrate continuous risk and feasibility regressors against real-world performance, applying class weighting or SMOTE resampling to improve minority closed-class recall, and replacing LLM-inferred competitor attributes with retrieval-augmented extraction from verified customer reviews.
+
+\begin{thebibliography}{11}
+\bibitem{mason2013} C. Mason and R. Brown, ``Entrepreneurial ecosystems and growth-oriented entrepreneurship,'' OECD LEED Programme, The Hague, Netherlands, 2013.
+\bibitem{zbikowski2021} K. \.Zbikowski and P. Antosiuk, ``A machine learning, bias-free approach for predicting business success using Crunchbase data,'' \textit{Inf. Process. Manage.}, vol. 58, no. 4, Art. no. 102555, 2021.
+\bibitem{xiang2012} G. Xiang, Z. Zheng, M. Wen, J. Hong, C. Rose, and C. Liu, ``A supervised approach to predict company acquisition with factual and topic features using profiles and news articles on TechCrunch,'' in \textit{Proc. Sixth Int. AAAI Conf. Weblogs and Social Media (ICWSM)}, 2012, pp. 607--610, doi: 10.1609/icwsm.v6i1.14306.
+\bibitem{dellermann2020} D. Dellermann, N. Lipusch, P. A. Ebel, K. M. Popp, and J. M. Leimeister, ``Finding the unicorn: Predicting early stage startup success through a hybrid intelligence method,'' in \textit{Proc. 38th Int. Conf. Information Systems (ICIS)}, Seoul, South Korea, 2017.
+\bibitem{misra2023} A. K. Misra, D. S. Jat, and D. K. Mishra, ``Startup success and failure prediction algorithm using k-means clustering and artificial neural network,'' in \textit{Proc. 2023 Int. Conf. Emerging Trends in Networks and Computer Communications (ETNCC)}, Windhoek, Namibia, 2023, pp. 190--195, doi: 10.1109/ETNCC59188.2023.10284936.
+\bibitem{pedregosa2011} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{haklay2008} M. Haklay and P. Weber, ``OpenStreetMap: User-generated street maps,'' \textit{IEEE Pervasive Comput.}, vol. 7, no. 4, pp. 12--18, 2008.
+\bibitem{friedman2001} J. H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' \textit{Ann. Statist.}, vol. 29, no. 5, pp. 1189--1232, 2001.
+\bibitem{breiman2001} L. Breiman, ``Random forests,'' \textit{Mach. Learn.}, vol. 45, no. 1, pp. 5--32, 2001.
+\bibitem{mospi2024} Ministry of Statistics and Programme Implementation (MoSPI), \textit{Household Consumption Expenditure Survey 2023--24: Factsheet}, Government of India, 2024.
+\bibitem{ibef2024} India Brand Equity Foundation (IBEF), ``Archived state and sector report.'' [Online]. Available: https://www.ibef.org/archives
+\end{thebibliography}
+
+\end{document}

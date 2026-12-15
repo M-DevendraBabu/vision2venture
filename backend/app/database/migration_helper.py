@@ -133,6 +133,10 @@ def ensure_competitor_tables_and_columns():
                         conn.execute(text(f"ALTER TABLE {tbl} ADD COLUMN data_source VARCHAR(100) NULL"))
                         conn.commit()
                         print(f"[Migration] Added 'data_source' column to '{tbl}' table.")
+                    if tbl == "business_models" and "pricing_data" not in tbl_cols and tbl_cols:
+                        conn.execute(text("ALTER TABLE business_models ADD COLUMN pricing_data JSON NULL"))
+                        conn.commit()
+                        print("[Migration] Added 'pricing_data' column to 'business_models' table.")
                 except Exception as e:
                     print(f"[Migration] Notice adding data_source to {tbl}: {e}")
 

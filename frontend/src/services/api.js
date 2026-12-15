@@ -98,6 +98,7 @@ export const analysisAPI = {
   getCompetitors: (ideaId) => api.get(`/analysis/${ideaId}/competitors`),
   getTechnology: (ideaId) => api.get(`/analysis/${ideaId}/technology`),
   getBusiness: (ideaId) => api.get(`/analysis/${ideaId}/business`),
+  recalculatePricing: (ideaId, payload) => api.post(`/analysis/${ideaId}/pricing/recalculate`, payload),
   getFinancial: (ideaId) => api.get(`/analysis/${ideaId}/financial`),
   getRisk: (ideaId) => api.get(`/analysis/${ideaId}/risk`),
   getRoadmap: (ideaId) => api.get(`/analysis/${ideaId}/roadmap`),
