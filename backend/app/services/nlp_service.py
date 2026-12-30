@@ -176,7 +176,7 @@ class NLPService:
     @staticmethod
     def identify_domain(text: str, industry: str) -> str:
         """Identify business domain from text and industry using rich dictionaries."""
-        text_lower = text.lower()
+        text_lower = f"{text} {industry}".lower()
         domain_map = {
             'ecommerce': ['ecommerce', 'e-commerce', 'online store', 'shopping', 'marketplace', 'buy', 'sell', 'cart', 'checkout', 'b2c', 'd2c', 'retail', 'merchant'],
             'saas': ['saas', 'software', 'platform', 'subscription', 'cloud', 'tool', 'dashboard', 'b2b', 'api', 'integration', 'automate', 'workflow'],
@@ -192,14 +192,21 @@ class NLPService:
             'real_estate': ['real estate', 'property', 'housing', 'rent', 'apartment', 'construction', 'mortgage', 'broker', 'commercial'],
             'cleantech': ['solar', 'wind', 'renewable', 'energy', 'microgrid', 'clean', 'green', 'sustainable', 'carbon', 'emission', 'electric', 'battery'],
             'agritech': ['agriculture', 'farming', 'crop', 'soil', 'irrigation', 'harvest', 'livestock', 'organic', 'fertilizer', 'dairy', 'milk', 'curd', 'ghee', 'paneer', 'cattle', 'dairy farm', 'dairy form'],
-            'cybersecurity': ['security', 'cyber', 'encryption', 'firewall', 'threat', 'vulnerability', 'authentication', 'privacy', 'data protection']
+            'cybersecurity': ['security', 'cyber', 'encryption', 'firewall', 'threat', 'vulnerability', 'authentication', 'privacy', 'data protection'],
+            'automotive': ['car wash', 'car detailing', 'auto repair', 'garage', 'tyre', 'automobile', 'vehicle service', 'bike service'],
+            'services': ['salon', 'spa', 'beauty', 'hair styling', 'pet grooming', 'laundry', 'dry cleaning', 'tailoring', 'photography'],
+            'manufacturing': ['manufacturing', 'carpentry', 'woodwork', 'furniture', 'fabrication', 'factory', 'production', 'workshop']
         }
 
-        # Simple scoring
+        # Simple scoring (use whole-word match for short tokens like 'ai', 'ml', 'ar', 'vr'
+        # so 'hair' or 'daily' never matches 'ai' and 'carpentry' never matches 'ar')
         scores = Counter()
         for domain, keywords in domain_map.items():
             for kw in keywords:
-                if kw in text_lower:
+                if len(kw) <= 3 and ' ' not in kw:
+                    if re.search(r'\b' + re.escape(kw) + r'\b', text_lower):
+                        scores[domain] += 1
+                elif kw in text_lower:
                     scores[domain] += 1
 
         if scores:

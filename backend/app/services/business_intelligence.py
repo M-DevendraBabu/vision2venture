@@ -1148,6 +1148,7 @@ def get_universal_business_profile(context: dict, sector_key: str) -> dict:
     sec_raw = (str(context.get('sector', '')) + ' ' + str(context.get('business_type', ''))).lower()
     is_physical = (
         sector_key in {'dairy_farm', 'offline_retail_operations', 'construction_tech', 'agritech'}
+        or (sector_key == 'cleantech' and any(k in (title + ' ' + str(context.get('description', ''))).lower() for k in ('install', 'panel', 'rooftop', 'hardware', 'plant')))
         or 'offline' in sec_raw
         or 'physical' in sec_raw
     )
