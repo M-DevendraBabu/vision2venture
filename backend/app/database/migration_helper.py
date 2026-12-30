@@ -423,6 +423,17 @@ def sync_production_seed_if_needed(db, force=False, target_user=None):
             idea_dict = item.get("idea") or {}
             if not idea_dict:
                 continue
+            seed_id = idea_dict.get("id")
+            if seed_id:
+                existing_row = db.query(StartupIdea).filter(StartupIdea.id == seed_id).first()
+                if existing_row:
+                    # Clean up stale seed row if it belongs to admin or matches a seed title;
+                    # otherwise skip so we never collide on primary key or touch user data.
+                    if existing_row.user_id == admin_user.id or (existing_row.title or "").strip() in PROD_TITLES:
+                        db.delete(existing_row)
+                        db.flush()
+                    else:
+                        continue
             idea_obj = _clean_attrs(StartupIdea, idea_dict, {"user_id": admin_user.id}, actual_db_cols=get_actual_cols("startup_ideas"))
             db.add(idea_obj)
             db.flush()
