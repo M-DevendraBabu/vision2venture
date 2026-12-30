@@ -539,6 +539,13 @@ Output strictly valid JSON:
                     ("MediBuddy", "medibuddy.in", "Digital health benefits platform combining tele-consultations, lab testing, and insurance wellness.", 4.3, 3850, "Seamless cashless claim integration and digital health records.", "Customer service response turnaround on claim tickets."),
                     ("Tata 1mg", "1mg.com", "Leading digital healthcare and telemedicine platform for consultations and genuine pharmaceuticals.", 4.6, 7900, "Verified lab diagnostic reports and certified medicine supplies.", "Stock availability gaps in semi-urban catchments.")
                 ],
+                "dairy": [
+                    ("Country Delight", "countrydelight.in", "Direct-from-farm daily milk, fresh dairy, and natural produce delivery before 7 AM.", 4.5, 4100, "Pure unadulterated milk quality and daily doorstep consistency.", "Prepaid subscription wallet minimum recharge limits."),
+                    ("Amul", "amul.com", "India's largest dairy cooperative supplying fresh milk, curd, paneer, butter, and ghee across urban and rural markets.", 4.6, 15000, "Unmatched brand trust, nationwide cold-chain distribution, and competitive pricing.", "Less personalized farm-to-home single-herd traceability."),
+                    ("Mother Dairy", "motherdairy.com", "Leading dairy enterprise offering packaged fresh milk, dahi, paneer, and dairy products.", 4.4, 8200, "Consistent pasteurization standards and strong milk booth network.", "Limited hyperlocal custom farm delivery slots."),
+                    ("Akshayakalpa Organic", "akshayakalpa.org", "Certified organic dairy farm delivering antibiotic-free cow milk, curd, paneer, and bilona ghee.", 4.6, 2900, "Strict lab-tested organic farm traceability and glass-bottle packaging.", "Premium price point compared to standard pouch milk."),
+                    ("Sid's Farm", "sidsfarm.com", "Direct-to-home pure cow and buffalo milk, curd, paneer, and ghee with daily quality testing.", 4.5, 2400, "Every batch tested for adulteration and hormones before 7 AM delivery.", "Geographic availability focused on select metro clusters.")
+                ],
                 "grocery": [
                     ("BigBasket", "bigbasket.com", "Pioneering online supermarket and fresh farm-produce delivery across major urban corridors.", 4.4, 8900, "Huge product SKU catalogue and reliable time-slot deliveries.", "Occasional stock substitutions on peak weekend orders."),
                     ("Blinkit", "blinkit.com", "Instant quick-commerce platform delivering daily groceries and farm essentials in 10 minutes.", 4.6, 12400, "Unbeatable 10-minute fulfillment and easy return flow.", "Surge handling fees and rain delivery surcharges."),
@@ -567,6 +574,8 @@ Output strictly valid JSON:
                 matched_key = "finops"
             elif any(k in combined_q for k in ["clinic", "health", "doctor", "medical", "telemedicine"]):
                 matched_key = "health"
+            elif any(k in combined_q for k in ["dairy", "milk", "dairy farm", "dairy form", "cattle", "paneer", "ghee"]):
+                matched_key = "dairy"
             elif any(k in combined_q for k in ["grocery", "produce", "farm", "retail", "hyperlocal", "organic"]):
                 matched_key = "grocery"
             elif any(k in combined_q for k in ["food", "beverage", "bakery", "biryani", "restaurant", "dining"]):
