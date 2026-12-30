@@ -32,7 +32,20 @@ EXCLUDED_DOMAINS = {
     "businessinsider.com", "wired.com", "bloomberg.com", "reuters.com",
     "economictimes.indiatimes.com", "yourstory.com", "inc42.com",
     "entrackr.com", "livemint.com", "ndtv.com", "timesofindia.indiatimes.com",
-    "thehindu.com", "financialexpress.com", "substack.com", "hubspot.com"
+    "thehindu.com", "financialexpress.com", "substack.com", "hubspot.com",
+    # Business directories, encyclopedias, associations & government portals
+    "dnb.com", "zoominfo.com", "crunchbase.com", "tracxn.com", "ambitionbox.com",
+    "justdial.com", "indiamart.com", "tradeindia.com", "sulekha.com", "statista.com",
+    "ibef.org", "craft.co", "owler.com", "pitchbook.com", "cbinsights.com",
+    "rocketreach.co", "apollo.io", "zaubacorp.com", "tofler.in", "growjo.com",
+    "leadiq.com", "similarweb.com", "semrush.com", "britannica.com",
+    "merriam-webster.com", "dictionary.com", "investopedia.com",
+    "indiadairyassociation.org", "vikaspedia.in", "upagriculture.com",
+    "ensun.io", "screener.in", "moneycontrol.com", "trendlyne.com", "tickertape.in",
+    "fintechmagazine.com", "businesswire.com", "prnewswire.com", "globenewswire.com",
+    "marketsandmarkets.com", "grandviewresearch.com", "mordorintelligence.com",
+    "expertmarketresearch.com", "ibisworld.com", "fortunebusinessinsights.com",
+    "f6s.com", "startuplanes.com", "wellfound.com", "angel.co", "dealroom.co", "ycombinator.com"
 }
 
 class WebSearchService:
@@ -56,14 +69,16 @@ class WebSearchService:
         3. Alternatives / competitive landscape query
         """
         market = target_market.strip() if target_market and target_market.lower() not in ("global", "worldwide") else ""
+        clean_title = " ".join((title or "").replace("dairy form", "dairy farm").replace("DAIRY FORM", "dairy farm").replace("poultry form", "poultry farm").split())
         clean_kw = " ".join([k.strip() for k in re.split(r'[,;]', keywords) if k.strip()][:3])
-        
-        q1 = f"{title} {market}".strip()
-        q2 = f"{title} alternatives competitors {market}".strip()
+        niche = clean_title or clean_kw or industry
+
+        q1 = f"top {niche} companies brands {market}".strip()
+        q2 = f"{niche} startups apps platforms {market}".strip()
         if market:
-            q3 = f"best {clean_kw or industry} tools for {market}".strip()
+            q3 = f"leading {clean_kw or niche} businesses in {market}".strip()
         else:
-            q3 = f"top {industry} {clean_kw} platforms".strip()
+            q3 = f"top {industry} {clean_kw or niche} platforms".strip()
             
         queries = [q1, q2, q3]
         unique_queries = []
@@ -678,18 +693,32 @@ Output strictly valid JSON:
             if ex in dom_clean:
                 return False
 
+        # Reject government, academic, CDN/static, and industry association domains
+        if dom_clean.endswith((".gov", ".gov.in", ".nic.in", ".edu", ".edu.in", ".ac.in", ".mil")):
+            return False
+        if dom_clean.startswith(("static.", "cdn.", "assets.", "media.")):
+            return False
+        if any(tok in dom_clean for tok in ("association", "ministry", "govt", "government", "agriculture.gov", "dairyboard", "nddb")):
+            return False
+
         full_text = f"{title} {snippet} {dom_clean}".lower()
 
-        # Reject aggregator, directory, and job listing pages
+        # Reject aggregator, directory, encyclopedia, blog-guide, and job listing pages
         listicle_indicators = [
-            "top 10 ", "top 5 ", "best 10 ", "best 5 ", "read customer reviews",
-            "compare software", "software reviews", "alternatives and competitors",
-            "directory of", "find the best", "jobs near", "job openings for"
+            "top 10 ", "top 5 ", "top 20 ", "top 50 ", "top 100 ", "best 10 ", "best 5 ",
+            "read customer reviews", "compare software", "software reviews",
+            "alternatives and competitors", "directory of", "find the best",
+            "jobs near", "job openings for", "find company research",
+            "competitor information", "is a person engaged in", "how to start a ",
+            "how to open a ", "business plan for", "subsidy scheme", "project report",
+            "yojana", "apex body of", "list of top ", "top brands in",
+            "tested & ranked", "tested and ranked", "companies in india -",
+            "market size", "market share", "industry report", "cagr"
         ]
         if any(ind in full_text for ind in listicle_indicators):
-            # If domain isn't an established SaaS/app product itself, reject it
-            if not any(dom_clean.endswith(ext) for ext in [".io", ".ai", ".app", ".co", ".com"]):
-                return False
+            return False
+        if "magazine" in dom_clean or "news" in dom_clean or "blog" in dom_clean:
+            return False
 
         # Extract core domain tokens from startup title, industry, and keywords
         stop_words = {
@@ -748,6 +777,9 @@ Output strictly valid JSON:
 
             comp_name = cls.clean_company_name(title, domain)
             if not comp_name or len(comp_name) < 2:
+                continue
+            bad_names = {"static", "farmer", "farmers", "competitors", "competitor", "home", "about", "index", "blog", "news", "guide", "overview", "wikipedia", "directory"}
+            if comp_name.strip().lower() in bad_names or comp_name.strip().lower().startswith("competitors"):
                 continue
 
             text_lower = f"{title} {snippet}".lower()
