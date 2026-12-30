@@ -45,7 +45,8 @@ EXCLUDED_DOMAINS = {
     "fintechmagazine.com", "businesswire.com", "prnewswire.com", "globenewswire.com",
     "marketsandmarkets.com", "grandviewresearch.com", "mordorintelligence.com",
     "expertmarketresearch.com", "ibisworld.com", "fortunebusinessinsights.com",
-    "f6s.com", "startuplanes.com", "wellfound.com", "angel.co", "dealroom.co", "ycombinator.com"
+    "f6s.com", "startuplanes.com", "wellfound.com", "angel.co", "dealroom.co", "ycombinator.com",
+    "revenuebase.ai", "startuptalky.com", "vogue.in", "vogue.com"
 }
 
 class WebSearchService:
@@ -729,19 +730,30 @@ Output strictly valid JSON:
         if "magazine" in dom_clean or "news" in dom_clean or "blog" in dom_clean:
             return False
 
-        # Extract core domain tokens from startup title, industry, and keywords
+        # Extract core domain tokens from startup title and keywords (never let generic
+        # industry labels like "Food & Beverage" or UI words like "form" pass random sites)
         stop_words = {
             "the", "and", "for", "with", "startup", "business", "platform", "app",
             "application", "solution", "solutions", "online", "offline", "hybrid",
             "service", "services", "system", "india", "near", "point", "smart",
-            "best", "top", "new", "free", "tool", "tools", "hub", "center"
+            "best", "top", "new", "free", "tool", "tools", "hub", "center", "centre",
+            "form", "food", "beverage", "beverages", "retail", "technology", "tech",
+            "store", "shop", "mart", "house", "club", "pro", "plus", "one", "page",
+            "site", "make", "work", "care", "life", "local", "global", "modern"
         }
-        combined_seed = f"{startup_title} {industry} {keywords}".lower()
-        seed_words = [w for w in re.findall(r'[a-zA-Z]{3,}', combined_seed) if w not in stop_words]
+        norm_title = (
+            (startup_title or "").lower()
+            .replace("dairy form", "dairy farm")
+            .replace("poultry form", "poultry farm")
+        )
+        title_kw_seed = f"{norm_title} {keywords}".lower()
+        title_words = [w for w in re.findall(r'[a-zA-Z]{3,}', title_kw_seed) if w not in stop_words]
+        if not title_words:
+            title_words = [w for w in re.findall(r'[a-zA-Z]{3,}', (industry or "").lower()) if w not in stop_words]
 
-        # Require at least one meaningful domain concept keyword match in candidate's text
-        if seed_words:
-            has_keyword_match = any(sw in full_text for sw in seed_words)
+        # Require at least one whole-word match on the startup's actual core niche words
+        if title_words:
+            has_keyword_match = any(bool(re.search(r'\b' + re.escape(sw) + r'(?:es|s)?\b', full_text)) for sw in title_words)
             if not has_keyword_match:
                 return False
 
