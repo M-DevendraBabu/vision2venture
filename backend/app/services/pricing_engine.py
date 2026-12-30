@@ -229,10 +229,56 @@ SUBCATEGORY_TAXONOMY: Dict[str, Dict[str, Any]] = {
     },
 
     # --- B. RETAIL ---
+    "dairy_farm": {
+        "category": "Food & Agriculture / Dairy",
+        "subcategory": "Dairy Farm & Milk Supply",
+        "keywords": ["dairy", "dairy farm", "dairy form", "milk", "milk parlor", "milk parlour", "a2 milk", "buffalo milk", "cow milk", "paneer", "ghee", "curd", "cattle", "livestock"],
+        "revenue_model": "Per-Litre / Per-Kg Fresh & Value-Added Dairy",
+        "pricing_unit": "per litre / kg",
+        "is_subscription": False,
+        "default_monthly_volume": 4500,
+        "default_target_margin": 0.32,
+        "default_variable_cost": 48.0,
+        "default_fixed_costs": 45000.0,
+        "variable_cost_note": "Cattle feed & fodder, veterinary care, chilling electricity, milk cans/pouches, and morning route delivery",
+        "market_range": {"min": 55, "max": 750, "unit": "per litre / kg"},
+        "offerings": [
+            {
+                "name": "Fresh Farm Milk (Cow / Buffalo)",
+                "unit": "per litre",
+                "cost_factor": 1.00,
+                "margin": 0.26,
+                "target_customer": "Daily neighborhood households, tea stalls, and local sweet shops",
+                "description": "Chilled, unadulterated morning & evening farm milk tested for fat and SNF.",
+                "features": ["4°C bulk milk chilling", "Lactometer & fat-tested", "Tamper-evident glass bottle or pouch"],
+                "justification": "High-frequency daily anchor product driving predictable morning cashflow."
+            },
+            {
+                "name": "Value-Added Dairy (Fresh Paneer & Curd)",
+                "unit": "per kg",
+                "cost_factor": 4.20,
+                "margin": 0.38,
+                "target_customer": "Health-conscious families, local restaurants, and caterers",
+                "description": "Fresh malai paneer, thick farm curd, and probiotic buttermilk made from surplus milk.",
+                "features": ["Zero preservatives", "Same-day cold-chain dispatch", "Higher shelf margin than raw milk"],
+                "justification": "Converts raw milk volume into 38%+ margin value-added products."
+            },
+            {
+                "name": "Pure Desi Ghee & Bulk B2B Supply",
+                "unit": "per kg",
+                "cost_factor": 10.50,
+                "margin": 0.44,
+                "target_customer": "Premium urban households, temples, and regional sweet/bakery buyers",
+                "description": "Slow-churned bilona desi ghee and scheduled bulk milk/paneer supply contracts.",
+                "features": ["Long shelf life", "Lab-tested purity certificate", "B2B weekly/monthly invoicing"],
+                "justification": "Highest per-unit rupee profit and buffers seasonal milk surplus."
+            },
+        ],
+    },
     "grocery_store": {
         "category": "Retail",
         "subcategory": "Grocery / Kirana / Supermarket",
-        "keywords": ["grocery", "kirana", "supermarket", "provisions", "vegetables", "fruits", "dairy", "ration", "organic store"],
+        "keywords": ["grocery", "kirana", "supermarket", "provisions", "vegetables", "fruits", "ration", "organic store"],
         "revenue_model": "Per-Unit & Per-Kg Retail Markup",
         "pricing_unit": "per kg / item",
         "is_subscription": False,

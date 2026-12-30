@@ -215,9 +215,8 @@ class OnlineCompetitorService:
                     "is_selected": True
                 })
 
-                # Reserve slots so YC dataset competitors are also actively included
-                target_web = max(3, limit - 3) if limit >= 6 else max(2, limit - 1)
-                if len(competitors) >= target_web:
+                # Allow Live Web Search to fill up to limit when it finds real domain matches
+                if len(competitors) >= limit:
                     break
 
         except Exception as e:

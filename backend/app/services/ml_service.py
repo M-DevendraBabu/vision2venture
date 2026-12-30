@@ -1889,7 +1889,7 @@ class MLService:
             return []
 
         ind_clean = str(industry).lower()
-        query_clean = str(query).lower()
+        query_clean = str(query).lower().replace("dairy form", "dairy farm").replace("poultry form", "poultry farm")
         STOP_WORDS = {
             'b2b', 'b2c', 'software', 'services', 'service', 'tech', 'technology', 'technologies',
             'platform', 'platforms', 'online', 'application', 'applications', 'app', 'apps',
@@ -1897,23 +1897,34 @@ class MLService:
             'with', 'inc', 'com', 'co', 'ai', 'artificial', 'intelligence', 'startup', 'startups',
             'digital', 'global', 'india', 'united', 'states', 'market', 'product', 'products',
             'maker', 'makers', 'generator', 'generators', 'suite', 'hub', 'space', 'management',
-            'computing', 'computer', 'company', 'companies', 'enterprise', 'group', 'business'
+            'computing', 'computer', 'company', 'companies', 'enterprise', 'group', 'business',
+            'point', 'center', 'centre', 'store', 'shop', 'mart', 'fresh', 'offline', 'hybrid'
         }
+        GENERIC_INDUSTRY_WORDS = {
+            'food', 'beverage', 'beverages', 'retail', 'healthcare', 'health', 'education',
+            'finance', 'commerce', 'consumer', 'offline', 'hybrid', 'other'
+        }
+        query_words = {w for w in re.findall(r'\w+', query_clean) if len(w) > 2 and w not in STOP_WORDS}
         all_words = set(re.findall(r'\w+', f"{ind_clean} {query_clean}"))
-        domain_keywords = {w for w in all_words if len(w) > 2 and w not in STOP_WORDS}
+        if query_words:
+            # When the user gave specific niche words (e.g. "dairy", "farm"), don't let generic
+            # industry words like "food" pull unrelated food-delivery apps into the results.
+            domain_keywords = {w for w in all_words if len(w) > 2 and w not in STOP_WORDS and w not in GENERIC_INDUSTRY_WORDS}
+        else:
+            domain_keywords = {w for w in all_words if len(w) > 2 and w not in STOP_WORDS}
         
         # High-value domain triggers with differentiated weights
         combined_text = f"{ind_clean} {query_clean}"
         ultra_priority_tokens = [
             'resume', 'resumes', 'finops', 'cloud cost', 'cloud spend', 'aws cost', 'kubernetes cost',
             'ats', 'cv builder', 'crossfit', 'sourdough', 'patisserie', 'croissant', 'smart clinic',
-            'quick commerce', 'farm to table', 'dum biryani'
+            'quick commerce', 'farm to table', 'dum biryani', 'dairy farm'
         ]
         standard_priority_tokens = [
             'jobseeker', 'job seekers', 'career', 'portfolio', 'billing', 'telemedicine', 'primary care',
             'patient', 'doctor', 'grocery', 'organic food', 'fresh farm', 'gym', 'fitness',
             'workout', 'strength training', 'biryani', 'restaurant', 'food delivery', 'cloud kitchen',
-            'bakery', 'artisan bread', 'pastry'
+            'bakery', 'artisan bread', 'pastry', 'dairy', 'milk', 'livestock', 'cattle', 'agritech'
         ]
 
         active_ultra_tokens = [p for p in ultra_priority_tokens if p in combined_text]

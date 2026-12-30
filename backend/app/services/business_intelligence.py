@@ -72,6 +72,8 @@ def resolve_business_sector(industry: str = '', title: str = '', sector: str = '
         return 'hrtech'
     if matches(['security', 'cyber', 'cybersecurity', 'auth', 'threat', 'fraud', 'firewall', 'penetration', 'soc2', 'vapt', 'anti-fraud', 'identity']):
         return 'cybersecurity'
+    if matches(['dairy', 'dairy farm', 'dairy form', 'milk', 'milk parlor', 'milk parlour', 'cattle', 'livestock', 'a2 milk', 'ghee', 'paneer']):
+        return 'dairy_farm'
     if matches(['food', 'restaurant', 'cafe', 'cloud kitchen', 'dining', 'beverage', 'snack', 'bakery', 'qsr', 'catering', 'bar']):
         return 'food & beverage'
     if matches(['game', 'games', 'gaming', 'esport', 'esports', 'metaverse', 'ar/vr', 'casual game', 'arcade', 'vr', 'game studio']):
@@ -1082,6 +1084,13 @@ def get_universal_business_profile(context: dict, sector_key: str) -> dict:
             "problem": f"Complex SOC-2 / ISO 27001 audit preparations, DPDP Act 2023 legal penalties, and zero-day threats in {ind}.",
             "solution": f"Automated cloud security posture management, continuous vulnerability scanning, and audit readiness for {title}.",
             "pricing_unit": "₹15,000 – ₹65,000 / month based on cloud assets"
+        },
+        "dairy_farm": {
+            "archetype": "Dairy Farm, Cold-Chain Milk Supply & Value-Added Processing",
+            "gross_margin": "32% – 40%", "ltv_cac": "4.5x", "payback": "8 – 11 Months",
+            "problem": f"Milk adulteration concerns, unorganized cold-chain losses, and volatile middleman farm-gate pricing in {ind}.",
+            "solution": f"4°C farm-to-doorstep chilled milk supply, lactometer-verified purity, and high-margin paneer/curd/ghee conversion for {title}.",
+            "pricing_unit": "₹65 – ₹85 / litre Milk + ₹380 – ₹900 / kg Paneer & Ghee"
         },
         "food & beverage": {
             "archetype": "Smart QSR & Food Service Operations",

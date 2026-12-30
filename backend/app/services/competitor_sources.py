@@ -134,6 +134,56 @@ def merge_competitor_sources(provider_results: List[List[Dict]]) -> List[Dict]:
     return results
 
 
+def _derive_poi_query(category: str, title: str = "", keywords: str = "", description: str = "") -> str:
+    """
+    Derives a specific commercial POI search query for TomTom / HERE from the startup's
+    title, keywords, description, and industry. Prevents broad labels like 'Food & Beverage'
+    from returning generic fast-food restaurants for a Dairy Farm, Bakery, or Tiffin Center.
+    """
+    import re
+    raw = f"{title} {keywords} {description} {category}".lower()
+    raw = raw.replace("dairy form", "dairy farm").replace("poultry form", "poultry farm")
+
+    def _has_token(tok: str) -> bool:
+        if " " in tok or "-" in tok:
+            return tok in raw
+        return bool(re.search(r"\b" + re.escape(tok) + r"(?:es|s)?\b", raw))
+
+    # Ordered from most specific niche to broader physical categories
+    niche_map = [
+        (["dairy farm", "dairy", "milk parlor", "milk parlour", "a2 milk", "buffalo milk", "cow milk", "paneer", "ghee"], "dairy"),
+        (["poultry farm", "poultry", "egg farm", "broiler"], "poultry farm"),
+        (["biryani", "dum biryani"], "biryani"),
+        (["tiffin", "mess", "canteen", "thali"], "tiffin center"),
+        (["bakery", "cake", "pastry", "confectionery"], "bakery"),
+        (["cafe", "coffee", "tea", "chai", "espresso"], "cafe"),
+        (["grocery", "kirana", "supermarket", "provisions"], "grocery"),
+        (["dental", "dentist"], "dentist"),
+        (["clinic", "doctor", "physician", "diagnostic", "pathology"], "clinic"),
+        (["pharmacy", "chemist", "medical store"], "pharmacy"),
+        (["gym", "fitness", "crossfit", "workout"], "gym"),
+        (["salon", "hair", "barber", "beauty", "spa"], "salon"),
+        (["laundry", "dry clean"], "laundry"),
+        (["tailor", "boutique", "clothing", "apparel"], "clothing store"),
+        (["car wash", "detailing"], "car wash"),
+        (["car repair", "garage", "bike service", "tyre", "mechanic", "automotive"], "car repair"),
+        (["mobile repair", "phone repair", "electronics"], "electronics store"),
+        (["tuition", "coaching", "academy", "training center"], "coaching center"),
+        (["hardware", "electrical", "plumbing", "paint"], "hardware store"),
+        (["pet", "veterinary", "vet"], "veterinary"),
+        (["hotel", "hostel", "pg", "resort"], "hotel"),
+    ]
+    for tokens, poi_query in niche_map:
+        if any(_has_token(t) for t in tokens):
+            return poi_query
+
+    broad_categories = {"food & beverage", "retail", "services", "healthcare", "education", "technology", "agriculture", "other"}
+    clean_title = " ".join((title or "").replace("dairy form", "dairy farm").split())
+    if (category or "").strip().lower() in broad_categories and 1 <= len(clean_title.split()) <= 4:
+        return clean_title
+    return (category or keywords or clean_title).strip()
+
+
 def search_offline_competitors_multi(
     category: str,
     location_query: str,
@@ -177,6 +227,7 @@ def search_offline_competitors_multi(
     eff_radius = float(osm_res.get("radius_km") or radius_km or 5.0)
 
     # 2. Commercial POI providers. Both return [] when their key is unset.
+    poi_query = _derive_poi_query(category=category, title=title, keywords=keywords, description=description)
     here_comps, tomtom_comps = [], []
     if res_lat is not None and res_lng is not None and not (res_lat == 0.0 and res_lng == 0.0):
         try:
@@ -184,7 +235,7 @@ def search_offline_competitors_multi(
                 lat=float(res_lat),
                 lon=float(res_lng),
                 radius_km=eff_radius,
-                business_type=category,
+                business_type=poi_query,
                 keywords=keywords,
                 display_name=display_name
             )
@@ -196,7 +247,7 @@ def search_offline_competitors_multi(
                 lat=float(res_lat),
                 lon=float(res_lng),
                 radius_km=eff_radius,
-                business_type=category,
+                business_type=poi_query,
                 keywords=keywords,
                 display_name=display_name
             )

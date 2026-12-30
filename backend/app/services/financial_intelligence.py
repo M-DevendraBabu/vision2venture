@@ -111,6 +111,8 @@ def resolve_financial_sector(industry: str = '', title: str = '', sector: str = 
     # Biryani / campus QSR → campus_qsr sub-sector (lower AOV, walk-in CAC)
     if matches(['biryani', 'qsr', 'quick service', 'dhaba', 'campus food', 'university food', 'college canteen']):
         return 'campus_qsr'
+    if matches(['dairy', 'dairy farm', 'dairy form', 'milk', 'milk parlor', 'milk parlour', 'cattle', 'livestock', 'a2 milk', 'ghee', 'paneer']):
+        return 'dairy_farm'
     if matches(['food', 'restaurant', 'cafe', 'cloud kitchen', 'dining', 'beverage', 'snack', 'bakery', 'catering', 'bar']):
         return 'food & beverage'
     if matches(['game', 'games', 'gaming', 'esport', 'esports', 'metaverse', 'ar/vr', 'casual game', 'arcade', 'vr', 'game studio']):
@@ -126,6 +128,26 @@ def resolve_financial_sector(industry: str = '', title: str = '', sector: str = 
 
 # Domain benchmarks for realistic Indian Unit Economics & Operations
 FINANCIAL_DOMAIN_BENCHMARKS = {
+    'dairy_farm': {
+        'aov': 180.0,              # Daily milk/curd/paneer/ghee basket avg Rs 180
+        'gross_margin': 0.36,      # Feed/fodder + cold-chain logistics ~64% COGS
+        'cac': 140.0,              # Hyperlocal doorstep sampling + WhatsApp referrals
+        'monthly_orders_per_table_or_unit': 1800,
+        'salary_per_staff': 16000.0,
+        'monthly_rent_base': 22000.0,
+        'raw_material_ratio': 0.56, # Cattle feed, fodder, veterinary & milk procurement
+        'cloud_it_monthly': 1500.0,
+        'utility_monthly': 8500.0,  # Chilling unit + borewell/water + electricity
+        'mkt_spend_ratio': 0.05,
+        'capex_dev_fitout_ratio': 0.35,  # Cattle shed / milking parlor civil work
+        'capex_hardware_ratio': 0.38,    # Milking machines, bulk milk cooler, cans
+        'capex_legal_ratio': 0.07,       # FSSAI Dairy + Animal Husbandry + Pollution NOC
+        'capex_branding_ratio': 0.05,
+        'capex_inventory_ratio': 0.15,   # Initial cattle/fodder/packaging stock
+        'rent_deposit_months': 3,
+        'target_ltv_mult': 4.5,          # High daily repeat milk subscription retention
+        'typical_break_even_months': 10
+    },
     'food & beverage': {
         'aov': 480.0,
         'gross_margin': 0.58,

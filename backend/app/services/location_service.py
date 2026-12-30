@@ -210,6 +210,16 @@ class LocationService:
         Strictly prevents category contamination (e.g. swimming pools for gym, fast food for bakery).
         """
         combined = f"{category} {keywords} {title} {description}".lower()
+        combined = combined.replace("dairy form", "dairy farm").replace("poultry form", "poultry farm")
+
+        # 0. Dairy Farm, Milk Parlor, Cattle / Livestock
+        if any(k in combined for k in ["dairy", "milk", "cattle", "livestock", "paneer", "ghee", "dairy farm", "milk parlor", "milk parlour"]):
+            return [
+                'node["shop"~"dairy|farm|greengrocer"](around:{radius},{lat},{lng});',
+                'node["craft"="dairy"](around:{radius},{lat},{lng});',
+                'node["landuse"="farmyard"](around:{radius},{lat},{lng});',
+                'way["landuse"="farmyard"](around:{radius},{lat},{lng});'
+            ]
 
         # 1. Bakery, Confectionery, Cake Shop, Pastry
         if any(k in combined for k in ["bakery", "bake", "cake", "pastry", "confectionery", "croissant", "bread"]):

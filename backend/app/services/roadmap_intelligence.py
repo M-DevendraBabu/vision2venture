@@ -794,6 +794,232 @@ ROADMAP_DOMAIN_TEMPLATES = {
         }
     },
 
+    'offline_service': {
+        'phase_1': {
+            'name': 'Phase 1: Business Registration, Trade Licensing & Commercial Site Lease',
+            'duration': 'Months 1–2',
+            'weeks': 'Weeks 1–8',
+            'focus': 'Statutory Licensing, Local Premise Lease & Equipment Sourcing',
+            'tasks': [
+                'Incorporate entity (Proprietorship / LLP / Pvt Ltd) and secure PAN/TAN, GSTIN, and Udyam MSME registration',
+                'Obtain Municipal Shop & Establishment Act registration, local Trade License, and sector-specific NOCs',
+                'Finalize high-visibility commercial premise lease with parking/footfall access and 3-phase power/water utility check',
+                'Design functional customer reception, service bay / floor layout, and safety signage',
+                'Shortlist primary equipment, consumables, and wholesale vendor contracts'
+            ],
+            'milestones': [
+                'Entity incorporated & Shop/Trade licenses secured',
+                'Commercial premise lease executed',
+                'Equipment and vendor supply quotes finalized'
+            ],
+            'success_metrics': [
+                '100% regulatory documentation clearance',
+                'Unit economics pre-modeled with healthy contribution margin'
+            ]
+        },
+        'phase_2': {
+            'name': 'Phase 2: Premise Fit-Out, Equipment Commissioning & Staff Training',
+            'duration': 'Months 3–5',
+            'weeks': 'Weeks 9–20',
+            'focus': 'Facility Setup, Billing/POS Deployment & Service SOPs',
+            'tasks': [
+                'Complete interior fit-out, electrical/plumbing works, lighting, and exterior storefront signage',
+                'Procure, install, and test core operational machinery, tools, and service bay fixtures',
+                'Deploy UPI-enabled POS billing, customer SMS/WhatsApp receipt system, and inventory tracking',
+                'Hire and train core operational staff on service quality, turnaround time, and safety SOPs',
+                'Run internal dry-run service trials to calibrate cycle times and consumable usage'
+            ],
+            'milestones': [
+                'Facility fit-out and core machinery installation 100% complete',
+                'POS billing and inventory system operational',
+                'Core team hired, trained, and dry-run trials completed'
+            ],
+            'success_metrics': [
+                'Zero safety or equipment defects during commissioning',
+                'Standard service turnaround time meeting target SLA'
+            ]
+        },
+        'phase_3': {
+            'name': 'Phase 3: Neighborhood Soft Launch, Google Maps & Local Customer Acquisition',
+            'duration': 'Months 6–7',
+            'weeks': 'Weeks 21–28',
+            'focus': 'Local Discovery, Introductory Trials & Review Generation',
+            'tasks': [
+                'Launch verified Google Business Profile with photos, service menu, pricing, and directions',
+                'Run 7-day neighborhood launch offers and pamphlet/WhatsApp outreach within 3–5 km catchment',
+                'Collect structured customer feedback and drive 4.5+ star Google reviews from early walk-ins',
+                'Establish local B2B/institutional referral tie-ups with nearby offices, apartments, or dealers',
+                'Refine pricing bundles and service speed based on first 200 customer transactions'
+            ],
+            'milestones': [
+                'Successful grand opening with strong local walk-in volume',
+                '4.5+ star Google rating across initial customer reviews',
+                'First 500+ customer transactions completed'
+            ],
+            'success_metrics': [
+                'Average ticket size tracking to financial plan target',
+                '30-day repeat customer / referral rate > 25%'
+            ]
+        },
+        'phase_4': {
+            'name': 'Phase 4: Operational Break-Even & Recurring Package Expansion',
+            'duration': 'Months 8–10',
+            'weeks': 'Weeks 29–40',
+            'focus': 'Capacity Utilization, Add-On Upsells & Break-Even Cashflow',
+            'tasks': [
+                'Scale daily customer throughput to surpass monthly operational break-even volume',
+                'Introduce high-margin value-added packages, annual/multi-visit passes, and B2B bulk contracts',
+                'Audit monthly consumables, utilities, and staff productivity to protect gross margin',
+                'Automate WhatsApp service reminders and repeat-visit follow-ups',
+                'Achieve consistent monthly net operating profit covering rent, payroll, and utilities'
+            ],
+            'milestones': [
+                'Operational break-even achieved with positive monthly cashflow',
+                'Recurring/repeat customers contributing 35%+ of monthly revenue',
+                'Full monthly operating expenses covered by internal revenue'
+            ],
+            'success_metrics': [
+                'Gross margin sustained above target benchmark',
+                'Positive net operating margin of 18–25%'
+            ]
+        },
+        'phase_5': {
+            'name': 'Phase 5: CapEx Recoup, SOP Standardization & 2nd Branch Planning',
+            'duration': 'Months 11–12',
+            'weeks': 'Weeks 41–52',
+            'focus': 'Payback Horizon, Brand Moat & Multi-Location Expansion',
+            'tasks': [
+                'Accumulate monthly net cashflows toward full payback of initial setup CapEx',
+                'Document end-to-end operational, quality, and hiring SOPs for branch replication',
+                'Launch loyalty/referral rewards for top repeat customers',
+                'Scout high-footfall catchment locations for 2nd branch expansion',
+                'Prepare audited unit-economics dossier for bank/MSME expansion credit if needed'
+            ],
+            'milestones': [
+                'Initial setup CapEx tracking toward full recoupment',
+                'Standardized branch operations playbook completed',
+                'Candidate site shortlisted for 2nd location'
+            ],
+            'success_metrics': [
+                'Operating at 115%+ of break-even monthly volume',
+                'Strong positive annual cashflow run-rate'
+            ]
+        }
+    },
+
+    'dairy_farm': {
+        'phase_1': {
+            'name': 'Phase 1: Entity Registration, FSSAI Dairy Licensing & Farm Shed Blueprint',
+            'duration': 'Months 1–2',
+            'weeks': 'Weeks 1–8',
+            'focus': 'Statutory Dairy Compliance, Land/Shed Lease & Fodder Supply Contracts',
+            'tasks': [
+                'Incorporate entity (Proprietorship / LLP / Pvt Ltd), GSTIN, and register with State Animal Husbandry & Dairy Department',
+                'Apply for FSSAI Dairy Processing/Farm License, local Panchayat/Municipal NOC, and borewell/water-testing clearance',
+                'Secure peri-urban farm land / cattle shed lease (2,500–5,000 sq.ft) with drainage, ventilation, and 3-phase power',
+                'Design scientific loose-housing cattle shed, milking parlor, and 4°C bulk milk chilling room layout',
+                'Lock in green fodder, dry silage, and mineral mixture contracts with nearby agricultural suppliers'
+            ],
+            'milestones': [
+                'Entity incorporated & FSSAI dairy license application submitted',
+                'Farm shed lease executed with water and 3-phase power connectivity',
+                'Veterinary & fodder supply agreements finalized'
+            ],
+            'success_metrics': [
+                '100% regulatory & animal welfare compliance clearance',
+                'Fodder & feed cost benchmarked below ₹18/litre of raw milk yield'
+            ]
+        },
+        'phase_2': {
+            'name': 'Phase 2: Shed Construction, Milking Equipment & Cold-Chain Setup',
+            'duration': 'Months 3–5',
+            'weeks': 'Weeks 9–20',
+            'focus': 'Cattle Induction, Bulk Milk Cooler (BMC) & Quality Testing Lab Setup',
+            'tasks': [
+                'Construct rubber-matted cattle stalls, automatic water troughs, and hygienic milking parlor',
+                'Procure and commission 500L Bulk Milk Cooler (BMC), portable milking machines, lactometer/fat-SNF analyzer, and SS milk cans',
+                'Induct initial batch of high-yield milch cattle (Murrah buffalo / HF or Gir cows) with veterinary ear-tagging & insurance',
+                'Hire trained dairy farm supervisor, 2 milkers/feed handlers, and morning route delivery staff',
+                'Establish daily milking SOPs, mastitis screening, and <2 hour farm-to-chiller cooling protocol'
+            ],
+            'milestones': [
+                'Cattle shed, milking parlor, and 4°C bulk milk cooler operational',
+                'Initial herd inducted, vaccinated, and insured',
+                'In-house fat, SNF, and adulteration testing protocol active'
+            ],
+            'success_metrics': [
+                'Milk chilled to 4°C within 90 minutes of milking',
+                'Zero bacterial spoilage or adulteration defects in trial batches'
+            ]
+        },
+        'phase_3': {
+            'name': 'Phase 3: Morning Route Soft Launch, Booth Tie-Ups & Household Trials',
+            'duration': 'Months 6–7',
+            'weeks': 'Weeks 21–28',
+            'focus': 'Hyperlocal Household Sampling, Quality Trust & Daily Morning Delivery',
+            'tasks': [
+                'Launch 7-day pure farm-milk doorstep sampling campaign across nearby gated apartments and residential colonies',
+                'Set up WhatsApp/UPI daily milk subscription tracking and reusable tamper-evident glass bottle or food-grade pouch packing',
+                'Launch Google Business Profile and local neighborhood referral program for morning 6:00–7:30 AM delivery',
+                'Onboard 3–5 local tea stalls, sweet shops, and tiffin centers for recurring daily morning bulk milk supply',
+                'Track daily herd yield, fat/SNF consistency, and route delivery punctuality'
+            ],
+            'milestones': [
+                'First 120+ recurring morning household milk subscribers enrolled',
+                '5 B2B sweet-shop / tea-stall daily bulk accounts active',
+                '98%+ on-time morning delivery before 7:30 AM'
+            ],
+            'success_metrics': [
+                'Daily milk off-take reaching 200–300 litres/day',
+                '30-day household subscriber retention > 82%'
+            ]
+        },
+        'phase_4': {
+            'name': 'Phase 4: Operational Break-Even & Value-Added Paneer / Curd / Ghee Line',
+            'duration': 'Months 8–10',
+            'weeks': 'Weeks 29–40',
+            'focus': 'Herd Utilization Optimization, Surplus Conversion & Break-Even Cashflow',
+            'tasks': [
+                'Scale daily production and distribution toward break-even volume across direct households and B2B buyers',
+                'Convert surplus evening milk into high-margin fresh paneer, thick curd, buttermilk, and bilona desi ghee',
+                'Audit feed-conversion ratio (FCR) and veterinary costs to keep raw milk COGS under control',
+                'Implement automated monthly UPI billing and digital delivery passbook for subscribers',
+                'Achieve consistent monthly net profitability covering fodder, staff payroll, utilities, and cold-chain fuel'
+            ],
+            'milestones': [
+                'Operational break-even achieved with positive monthly operating cashflow',
+                'Value-added dairy products (paneer/curd/ghee) contributing 25%+ of revenue',
+                'Zero distress dumping of unsold surplus milk'
+            ],
+            'success_metrics': [
+                'Blended gross margin maintained at 34–38% across milk and value-added SKUs',
+                'Post-milking spoilage and transit loss under 1.5%'
+            ]
+        },
+        'phase_5': {
+            'name': 'Phase 5: CapEx Recoup, Herd Expansion & Regional Dairy Retail Booths',
+            'duration': 'Months 11–12',
+            'weeks': 'Weeks 41–52',
+            'focus': 'Payback Horizon, Branded Milk Parlors & Cooperative/Hub Scaling',
+            'tasks': [
+                'Accumulate monthly net cashflows toward payback of initial shed, equipment, and cattle CapEx',
+                'Open 1–2 branded retail milk & dairy parlors in high-footfall town centers for curd, paneer, lassi, and ghee',
+                'Document farm hygiene, feeding, and cold-chain SOPs for repeatable herd expansion',
+                'Introduce seasonal festive ghee gift packs and bulk catering dairy supply contracts',
+                'Evaluate dairy cooperative / bank Mudra or NABARD subsidy financing for Phase-2 herd doubling'
+            ],
+            'milestones': [
+                'Initial setup CapEx tracking toward full recoupment from operating cashflows',
+                'First branded retail dairy parlor operational',
+                '500+ active daily dairy customers across B2C and B2B channels'
+            ],
+            'success_metrics': [
+                'Operating at 115%+ of break-even daily litre volume',
+                'LTV to CAC ratio exceeding 4.5x on recurring household milk subscribers'
+            ]
+        }
+    },
+
     'agritech': {
         'phase_1': {
             'name': 'Phase 1: Farmer Cooperative Contracts & Micro-Fulfillment Hub Lease',
@@ -1256,6 +1482,7 @@ ROADMAP_DOMAIN_TEMPLATES = {
 # veterinary clinic wants the clinical one, which opens with Clinical Establishment
 # Act registration. Software sectors keep the SaaS template, which is right for them.
 _ROADMAP_FOR_SECTOR = {
+    'dairy_farm':           'dairy_farm',
     'tiffin_streetfood':    'food & beverage',
     'campus_qsr':           'food & beverage',
     'grocery_hyperlocal':   'food & beverage',
@@ -1270,8 +1497,8 @@ _ROADMAP_FOR_SECTOR = {
     'd2c_ecommerce':        'b2b_saas',
     'proptech':             'b2b_saas',
     'legaltech':            'b2b_saas',
-    'offline_general':      'food & beverage',
-    'hybrid_general':       'food & beverage',
+    'offline_general':      'offline_service',
+    'hybrid_general':       'offline_service',
     'online_saas':          'b2b_saas',
 }
 
@@ -1305,8 +1532,13 @@ def generate_roadmap_analysis(idea_dict: dict, fin_data: dict = None) -> dict:
     break_even_units = int(fin_data.get('break_even_units_monthly') or 160)
     break_even_rev = float(fin_data.get('break_even_revenue_monthly') or 240000.0)
 
-    combo_text = f"{industry} {title} {sector}".lower()
-    if any(k in combo_text for k in ['bakery', 'sourdough', 'patisserie', 'croissant', 'artisan bread', 'crust & crumb', 'pastry']):
+    description = str(idea_dict.get('description') or '').strip()
+    combo_text = f"{industry} {title} {description} {sector}".lower()
+    if any(k in combo_text for k in ['dairy', 'milk', 'dairy farm', 'dairy form', 'cattle', 'livestock', 'buffalo', 'a2 milk', 'paneer', 'ghee']):
+        template = ROADMAP_DOMAIN_TEMPLATES.get('dairy_farm')
+    elif any(k in combo_text for k in ['car wash', 'garage', 'auto repair', 'bike service', 'tuition', 'coaching', 'salon', 'laundry', 'tailor', 'photography', 'car detailing']):
+        template = ROADMAP_DOMAIN_TEMPLATES.get('offline_service')
+    elif any(k in combo_text for k in ['bakery', 'sourdough', 'patisserie', 'croissant', 'artisan bread', 'crust & crumb', 'pastry']):
         template = ROADMAP_DOMAIN_TEMPLATES.get('artisan_bakery')
     elif any(k in combo_text for k in ['fitness', 'gym', 'crossfit', 'workout', 'wellness', 'calisthenics', 'trainer']):
         template = ROADMAP_DOMAIN_TEMPLATES.get('fitness_wellness')
