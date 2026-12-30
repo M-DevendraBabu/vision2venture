@@ -221,6 +221,28 @@ class LocationService:
                 'way["landuse"="farmyard"](around:{radius},{lat},{lng});'
             ]
 
+        # 0b. Solar, Renewable Energy, Cleantech
+        if any(k in combined for k in ["solar", "photovoltaic", "renewable", "inverter", "battery"]):
+            return [
+                'node["office"~"energy_supplier|company"](around:{radius},{lat},{lng});',
+                'node["shop"~"electronics|hardware|electrical|trade"](around:{radius},{lat},{lng});',
+                'node["craft"="electrician"](around:{radius},{lat},{lng});'
+            ]
+
+        # 0c. Pet Care, Veterinary, Pet Grooming (must run before human salon/grooming)
+        if any(k in combined for k in ["pet", "veterinary", "vet", "dog", "cat", "pet spa", "pet grooming"]):
+            return [
+                'node["shop"="pet"](around:{radius},{lat},{lng});',
+                'node["amenity"="veterinary"](around:{radius},{lat},{lng});'
+            ]
+        if any(k in combined for k in ["dairy", "milk", "cattle", "livestock", "paneer", "ghee", "dairy farm", "milk parlor", "milk parlour"]):
+            return [
+                'node["shop"~"dairy|farm|greengrocer"](around:{radius},{lat},{lng});',
+                'node["craft"="dairy"](around:{radius},{lat},{lng});',
+                'node["landuse"="farmyard"](around:{radius},{lat},{lng});',
+                'way["landuse"="farmyard"](around:{radius},{lat},{lng});'
+            ]
+
         # 1. Bakery, Confectionery, Cake Shop, Pastry
         if any(k in combined for k in ["bakery", "bake", "cake", "pastry", "confectionery", "croissant", "bread"]):
             return [

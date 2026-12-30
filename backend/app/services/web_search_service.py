@@ -46,7 +46,7 @@ EXCLUDED_DOMAINS = {
     "marketsandmarkets.com", "grandviewresearch.com", "mordorintelligence.com",
     "expertmarketresearch.com", "ibisworld.com", "fortunebusinessinsights.com",
     "f6s.com", "startuplanes.com", "wellfound.com", "angel.co", "dealroom.co", "ycombinator.com",
-    "revenuebase.ai", "startuptalky.com", "vogue.in", "vogue.com"
+    "revenuebase.ai", "startuptalky.com", "vogue.in", "vogue.com", "gartner.com", "forrester.com"
 }
 
 class WebSearchService:
@@ -723,7 +723,8 @@ Output strictly valid JSON:
             "how to open a ", "business plan for", "subsidy scheme", "project report",
             "yojana", "apex body of", "list of top ", "top brands in",
             "tested & ranked", "tested and ranked", "companies in india -",
-            "market size", "market share", "industry report", "cagr"
+            "market size", "market share", "industry report", "cagr",
+            "brands compared", "makers compared", "top brands", "compared"
         ]
         if any(ind in full_text for ind in listicle_indicators):
             return False

@@ -153,6 +153,8 @@ def _derive_poi_query(category: str, title: str = "", keywords: str = "", descri
     niche_map = [
         (["dairy farm", "dairy", "milk parlor", "milk parlour", "a2 milk", "buffalo milk", "cow milk", "paneer", "ghee"], "dairy"),
         (["poultry farm", "poultry", "egg farm", "broiler"], "poultry farm"),
+        (["solar", "solar panel", "rooftop solar"], "solar panel"),
+        (["pet", "veterinary", "vet", "pet grooming", "dog", "cat"], "pet shop"),
         (["biryani", "dum biryani"], "biryani"),
         (["tiffin", "mess", "canteen", "thali"], "tiffin center"),
         (["bakery", "cake", "pastry", "confectionery"], "bakery"),
