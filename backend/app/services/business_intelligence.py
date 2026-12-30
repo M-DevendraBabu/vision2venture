@@ -966,6 +966,20 @@ def get_universal_business_profile(context: dict, sector_key: str) -> dict:
     budget = float(context.get('budget') or 20000)
 
     domain_meta = {
+        "edtech": {
+            "archetype": "In-Person Coaching & Academic Institute" if str(context.get("sector", "")).lower() == "offline" else "EdTech Learning & Campus SaaS Platform",
+            "gross_margin": "65% – 75%", "ltv_cac": "4.2x", "payback": "4 – 6 Months",
+            "problem": f"Generic one-size-fits-all instruction, weak exam readiness tracking, and inconsistent student outcomes in {ind}.",
+            "solution": f"Structured concept batches, regular mock assessments, and personalized mentor feedback for {title}.",
+            "pricing_unit": "₹1,200 – ₹4,500 / course or subject batch"
+        },
+        "healthtech": {
+            "archetype": "Clinical Healthcare & Outpatient Practice" if str(context.get("sector", "")).lower() == "offline" else "Digital Health & Telemedicine Platform",
+            "gross_margin": "62% – 72%", "ltv_cac": "4.6x", "payback": "6 – 9 Months",
+            "problem": f"Long clinic wait times, fragmented patient records, and lack of transparent procedure pricing in {ind}.",
+            "solution": f"Appointment-scheduled specialist care, digital EMR records, and clear per-procedure packages for {title}.",
+            "pricing_unit": "₹500 – ₹2,500 / consultation or procedure"
+        },
         "ev_mobility": {
             "archetype": "IoT Smart Mobility & Clean Infrastructure",
             "gross_margin": "45% – 55%", "ltv_cac": "4.8x", "payback": "8 – 11 Months",

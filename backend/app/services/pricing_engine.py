@@ -461,6 +461,52 @@ SUBCATEGORY_TAXONOMY: Dict[str, Dict[str, Any]] = {
     },
 
     # --- C. PERSONAL & PROFESSIONAL SERVICES ---
+    "pet_care": {
+        "category": "Personal and Professional Services",
+        "subcategory": "Pet Care, Grooming & Veterinary",
+        "keywords": ["pet", "pet grooming", "pet spa", "dog", "cat", "veterinary", "vet", "pet care"],
+        "revenue_model": "Per-Session Pet Grooming & Care Package",
+        "pricing_unit": "per session",
+        "is_subscription": False,
+        "default_monthly_volume": 240,
+        "default_target_margin": 0.48,
+        "default_variable_cost": 320.0,
+        "default_fixed_costs": 42000.0,
+        "variable_cost_note": "Pet-safe shampoos, grooming consumables, groomer labor, and sanitization",
+        "market_range": {"min": 450, "max": 2800, "unit": "per session"},
+        "offerings": [
+            {
+                "name": "Basic Bath & Hygiene Trim",
+                "unit": "per session",
+                "cost_factor": 0.80,
+                "margin": 0.45,
+                "target_customer": "Local pet parents scheduling routine monthly hygiene baths",
+                "description": "Medicated/gentle bath, blow-dry, ear cleaning, and nail trim.",
+                "features": ["Pet-safe herbal shampoo", "Nail & ear hygiene", "Stress-free handling"],
+                "justification": "High-repeat baseline service driving monthly visits."
+            },
+            {
+                "name": "Full Breed Grooming & Styling",
+                "unit": "per session",
+                "cost_factor": 1.40,
+                "margin": 0.50,
+                "target_customer": "Dog and cat owners seeking breed-specific coat styling",
+                "description": "Full haircut, de-shedding, sanitary trim, and paw balm.",
+                "features": ["Breed-standard styling", "De-matting treatment", "Aromatherapy coat finish"],
+                "justification": "Core margin driver reflecting skilled groomer hours."
+            },
+            {
+                "name": "Spa & Tick-Control Care Package",
+                "unit": "per package",
+                "cost_factor": 2.10,
+                "margin": 0.52,
+                "target_customer": "Premium pet owners bundling spa care and wellness checks",
+                "description": "Deep coat conditioning, anti-tick spa, teeth brushing, and blueberry facial.",
+                "features": ["Anti-tick/flea treatment", "Conditioning spa mask", "Priority weekend slot"],
+                "justification": "Maximizes per-visit ticket size and customer retention."
+            },
+        ],
+    },
     "beauty_salon": {
         "category": "Personal and Professional Services",
         "subcategory": "Beauty Salon / Hair & Spa",
