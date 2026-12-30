@@ -191,7 +191,7 @@ class NLPService:
             'travel': ['travel', 'tourism', 'hotel', 'booking', 'flight', 'trip', 'vacation', 'hospitality', 'airbnb', 'tour'],
             'real_estate': ['real estate', 'property', 'housing', 'rent', 'apartment', 'construction', 'mortgage', 'broker', 'commercial'],
             'cleantech': ['solar', 'wind', 'renewable', 'energy', 'microgrid', 'clean', 'green', 'sustainable', 'carbon', 'emission', 'electric', 'battery'],
-            'agritech': ['agriculture', 'farming', 'crop', 'soil', 'irrigation', 'harvest', 'livestock', 'organic', 'fertilizer'],
+            'agritech': ['agriculture', 'farming', 'crop', 'soil', 'irrigation', 'harvest', 'livestock', 'organic', 'fertilizer', 'dairy', 'milk', 'curd', 'ghee', 'paneer', 'cattle', 'dairy farm', 'dairy form'],
             'cybersecurity': ['security', 'cyber', 'encryption', 'firewall', 'threat', 'vulnerability', 'authentication', 'privacy', 'data protection']
         }
 

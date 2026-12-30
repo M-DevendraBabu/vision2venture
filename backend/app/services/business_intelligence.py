@@ -1145,6 +1145,114 @@ def get_universal_business_profile(context: dict, sector_key: str) -> dict:
 
     meta = domain_meta.get(sector_key, domain_meta['universal_cloud_saas'])
 
+    sec_raw = (str(context.get('sector', '')) + ' ' + str(context.get('business_type', ''))).lower()
+    is_physical = (
+        sector_key in {'dairy_farm', 'offline_retail_operations', 'construction_tech', 'agritech'}
+        or 'offline' in sec_raw
+        or 'physical' in sec_raw
+    )
+
+    if is_physical:
+        c_segments = [
+            f"Primary Local Customers: Neighborhood households and walk-in buyers seeking reliable {ind} quality",
+            f"Repeat Subscribers / Regulars: Daily or weekly local patrons valuing consistent pricing ({meta['pricing_unit']})",
+            f"Local B2B / Institutional Buyers: Nearby shops, offices, or commercial establishments ordering in bulk",
+            "Quality-Conscious Families: Buyers preferring traceable, hygienic, and transparent local fulfillment"
+        ]
+        c_channels = [
+            "Direct Storefront / Local Catchment Walk-in & Morning Doorstep Delivery Routes",
+            "Verified Google Business Profile & Local Maps Discovery within 5–20 km",
+            "Neighborhood WhatsApp Broadcasts, Apartment Tie-ups & Referral Programs",
+            "Direct B2B Wholesale / Local Retailer Supply Partnerships"
+        ]
+        c_partners = [
+            f"Direct Regional Raw-Material / Fodder / Inventory Suppliers for {ind}",
+            "UPI & Digital Billing Gateways (PhonePe, Razorpay, Paytm Soundbox)",
+            "Local Cold-Chain / Packaging & Last-Mile Delivery Vendors",
+            "FSSAI / Municipal Licensing, Quality Testing & Accounting Advisors"
+        ]
+        c_activities = [
+            f"Daily procurement, quality testing, and hygienic fulfillment for {title}",
+            "Route/counter scheduling, inventory freshness control, and spoilage minimization",
+            "Customer retention via consistent morning/walk-in SLAs and WhatsApp support",
+            "Regulatory compliance, FSSAI/trade licensing, and unit-cost monitoring"
+        ]
+        c_resources = [
+            f"Dedicated physical facility, equipment, and cold-chain/operational setup for {ind}",
+            "Trained frontline operations, production, and local delivery staff",
+            f"Initial working capital & CapEx runway of ₹{budget:,.0f}",
+            "Direct supplier contracts and recurring neighborhood customer base"
+        ]
+        c_costs = [
+            "Raw Materials, Direct Inputs, Feed / Inventory Procurement (45% of operating spend)",
+            "Frontline Staff, Technicians & Delivery Payroll (25%)",
+            "Facility Rent, Electricity, Water & Equipment Maintenance (15%)",
+            "Local Marketing, Packaging & Fuel / Logistics (10%)",
+            "Licensing, GST/Tax Accounting & Quality Testing (5%)"
+        ]
+        c_revenues = [
+            f"Core Direct Sales ({meta['pricing_unit']}): Primary daily/walk-in revenue engine",
+            "Value-Added / Premium Offerings: Higher-margin specialty products or service packages",
+            "Recurring Local Accounts: Scheduled household or B2B bulk supply contracts",
+            "Seasonal / Bulk Orders: Event, institutional, and festival demand spikes"
+        ]
+        c_metrics = [
+            "Daily Order / Unit Volume & Capacity Utilization",
+            "Gross Margin & Spoilage / Wastage Rate (<3% target)",
+            f"Customer Lifetime Value to CAC Ratio (Target {meta['ltv_cac']})",
+            "Monthly Operating Cashflow & Break-Even Payback Velocity"
+        ]
+    else:
+        c_segments = [
+            f"Primary Target ICP: High-intent organizations and users in {ind} seeking modernized workflows",
+            "Secondary Segment: Mid-market businesses operating in Tier-1 & Tier-2 Indian hubs seeking cost reduction",
+            "Early Adopters: Tech-forward founders and decision-makers prioritizing speed, compliance, and ROI",
+            "Consumer / End-User Persona: Digital-first users requiring seamless UPI payments and intuitive mobile interfaces"
+        ]
+        c_channels = [
+            "Inbound Search Engine Optimization (SEO) & High-Intent Google Search Campaigns",
+            "Targeted B2B LinkedIn Outreach & Professional Association Webinars",
+            "Performance Digital Marketing across Meta, YouTube & Industry Portals",
+            "Strategic Ecosystem Partnerships with Complementary Technology Providers"
+        ]
+        c_partners = [
+            "Leading Payment Gateways (Razorpay, Cashfree, PhonePe) for Automated UPI & Card Billing",
+            "Indian Cloud Infrastructure (AWS Mumbai ap-south-1) for High-Speed Domestic Data Residency",
+            "Regional Channel Distribution Partners & Trade Association Networks",
+            "Compliance, Legal & Technical Audit Advisors"
+        ]
+        c_activities = [
+            f"Continuous development and refinement of core software features for {title}",
+            "Customer onboarding, live support, and proactive account success management",
+            "Product marketing, case study publication, and inbound funnel conversion optimization",
+            "Compliance adherence with Indian regulatory mandates, data privacy, and security best practices"
+        ]
+        c_resources = [
+            f"Proprietary software codebase and domain-specific algorithms tailored to {ind}",
+            "Founding team technical expertise, operational leadership, and customer relationships",
+            f"Initial financial runway of ₹{budget:,.0f} deployed for targeted sales & engineering milestones",
+            "Secure, high-availability cloud infrastructure and validated customer transaction data"
+        ]
+        c_costs = [
+            "Core Product Engineering, UI/UX Design & Architecture (35% of total spend)",
+            "Customer Acquisition, Digital Marketing & Field Sales Operations (28%)",
+            "Cloud Hosting, Database Storage & Security Tooling on AWS Mumbai (16%)",
+            "Customer Onboarding, Training & Operations Support (13%)",
+            "Regulatory Filings, GST/Tax Accounting & Legal Retainers (8%)"
+        ]
+        c_revenues = [
+            "Starter Tier: ₹499 / month (₹399 / mo on annual plan, core essentials for small operators)",
+            "Growth Tier: ₹1,499 / month (₹1,199 / mo on annual plan, multi-seat collaboration & analytics)",
+            "Enterprise Tier: ₹4,999 / month (₹3,999 / mo on annual plan, custom integrations & SLAs)",
+            "Value-Added Services: Setup fees, priority onboarding, and custom module development"
+        ]
+        c_metrics = [
+            "Customer Acquisition Cost (CAC) & Payback Velocity (<7 months target)",
+            "Customer Lifetime Value to CAC Ratio (Target >3.5x)",
+            "Monthly Recurring Revenue (MRR) & Annualized Run Rate (ARR)",
+            "Net Revenue Retention (NRR > 110%) & Gross Churn (<2.0% monthly)"
+        ]
+
     return {
         "archetype": meta['archetype'],
         "gross_margin": meta['gross_margin'],
@@ -1152,56 +1260,15 @@ def get_universal_business_profile(context: dict, sector_key: str) -> dict:
         "payback_months": meta['payback'],
         "problem": meta['problem'],
         "solution": meta['solution'],
-        "customer_segments": [
-            f"Primary Target ICP: High-intent organizations and users in {ind} seeking modernized workflows",
-            f"Secondary Segment: Mid-market businesses operating in Tier-1 & Tier-2 Indian hubs seeking cost reduction",
-            "Early Adopters: Tech-forward founders and decision-makers prioritizing speed, compliance, and ROI",
-            f"Consumer / End-User Persona: Digital-first users requiring seamless UPI payments and intuitive mobile interfaces"
-        ],
-        "value_proposition": f"Empowers customers of {title} in the {ind} ecosystem to eliminate operational bottlenecks, reduce monthly overhead by up to 40%, and achieve superior customer satisfaction.",
-        "channels": [
-            "Inbound Search Engine Optimization (SEO) & High-Intent Google Search Campaigns",
-            "Targeted B2B LinkedIn Outreach & Professional Association Webinars",
-            "Performance Digital Marketing across Meta, YouTube & Industry Portals",
-            "Strategic Ecosystem Partnerships with Complementary Technology Providers"
-        ],
-        "key_partners": [
-            "Leading Payment Gateways (Razorpay, Cashfree, PhonePe) for Automated UPI & Card Billing",
-            "Indian Cloud Infrastructure (AWS Mumbai ap-south-1) for High-Speed Domestic Data Residency",
-            "Regional Channel Distribution Partners & Trade Association Networks",
-            "Compliance, Legal & Technical Audit Advisors"
-        ],
-        "key_activities": [
-            f"Continuous development and refinement of core software features for {title}",
-            "Customer onboarding, live support, and proactive account success management",
-            "Product marketing, case study publication, and inbound funnel conversion optimization",
-            "Compliance adherence with Indian regulatory mandates, data privacy, and security best practices"
-        ],
-        "key_resources": [
-            f"Proprietary software codebase and domain-specific algorithms tailored to {ind}",
-            "Founding team technical expertise, operational leadership, and customer relationships",
-            f"Initial financial runway of ₹{budget:,.0f} deployed for targeted sales & engineering milestones",
-            "Secure, high-availability cloud infrastructure and validated customer transaction data"
-        ],
-        "cost_structure": [
-            "Core Product Engineering, UI/UX Design & Architecture (35% of total spend)",
-            "Customer Acquisition, Digital Marketing & Field Sales Operations (28%)",
-            "Cloud Hosting, Database Storage & Security Tooling on AWS Mumbai (16%)",
-            "Customer Onboarding, Training & Operations Support (13%)",
-            "Regulatory Filings, GST/Tax Accounting & Legal Retainers (8%)"
-        ],
-        "revenue_streams": [
-            f"Starter Tier: ₹499 / month (₹399 / mo on annual plan, core essentials for small operators)",
-            f"Growth Tier: ₹1,499 / month (₹1,199 / mo on annual plan, multi-seat collaboration & analytics)",
-            f"Enterprise Tier: ₹4,999 / month (₹3,999 / mo on annual plan, custom integrations & SLAs)",
-            f"Value-Added Services: Setup fees, priority onboarding, and custom module development"
-        ],
-        "key_metrics": [
-            "Customer Acquisition Cost (CAC) & Payback Velocity (<7 months target)",
-            "Customer Lifetime Value to CAC Ratio (Target >3.5x)",
-            "Monthly Recurring Revenue (MRR) & Annualized Run Rate (ARR)",
-            "Net Revenue Retention (NRR > 110%) & Gross Churn (<2.0% monthly)"
-        ],
+        "customer_segments": c_segments,
+        "value_proposition": f"Empowers customers of {title} in the {ind} ecosystem to eliminate operational bottlenecks, ensure reliable quality, and achieve superior unit economics.",
+        "channels": c_channels,
+        "key_partners": c_partners,
+        "key_activities": c_activities,
+        "key_resources": c_resources,
+        "cost_structure": c_costs,
+        "revenue_streams": c_revenues,
+        "key_metrics": c_metrics,
         "unfair_advantage": f"Deeply customized domain architecture engineered specifically for Indian market nuances ({meta['pricing_unit']}), creating superior localized value compared to generic foreign software.",
         "detailed_explanation": f"{title} operates a defensible, high-margin business model in the {ind} sector. By solving acute operational pain points and leveraging scalable digital channels, the company is structured for capital-efficient growth and rapid unit economic profitability.",
         "pricing_tiers": (

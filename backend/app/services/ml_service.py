@@ -1607,6 +1607,15 @@ class MLService:
                 "deployment": "Docker Multi-Stage Containers + GitHub Actions CI/CD to AWS ECS",
                 "reasoning": "Optimized for combinatorial NP-hard timetable scheduling. Python FastAPI with Google OR-Tools CP-SAT solver computes conflict-free academic schedules across thousands of teacher-student constraints in seconds. Next.js delivers sub-second client interactivity with low memory footprint, Hosting cost depends on enrolment and usage and is not estimated here."
             },
+            "dairy_farm": {
+                "frontend": "Flutter (Morning Milk Route & Customer Passbook App) + WhatsApp UPI AutoPay Bot",
+                "backend": "Python FastAPI (Daily Milk Subscription, Fat/SNF Batch Ledger & Billing Engine)",
+                "database_system": "PostgreSQL (Herd Yield, Cold-Chain Batch Traceability & Customer Wallet) + Redis",
+                "cloud_platform": "AWS Mumbai (ap-south-1) + ESP32/MQTT 4°C Bulk Milk Chiller Temperature Telemetry",
+                "ai_framework": "Time-Series Herd Yield & Spoilage Risk Forecasting (Feed-to-Milk Ratio Analytics)",
+                "deployment": "Dockerized FastAPI + Automated WhatsApp Delivery & UPI Payment Reminders",
+                "reasoning": "Purpose-built for dairy farm operations and cold-chain milk distribution. Tracks daily cow/buffalo yield, lactometer fat/SNF quality per batch, 4°C bulk milk cooler telemetry, and automated morning doorstep subscription billing via WhatsApp and UPI."
+            },
             "food & beverage": {
                 "frontend": "Flutter (Cross-Platform Mobile App) + Sunmi POS Android Terminal UI + Dynamic QR Web PWA",
                 "backend": "Node.js (NestJS) + Socket.io (Real-time Kitchen Display System - KDS Order Pipeline)",
@@ -1799,7 +1808,9 @@ class MLService:
         }
 
         # Priority Domain Matching
-        if any(k in raw for k in ['ev\b', 'charg', 'battery', 'automot', 'vehicle', 'mobility', 'electric vehicle']):
+        if any(k in raw for k in ['dairy', 'milk', 'dairy farm', 'dairy form', 'cattle', 'paneer', 'ghee', 'curd']):
+            key = 'dairy_farm'
+        elif any(k in raw for k in ['ev\b', 'charg', 'battery', 'automot', 'vehicle', 'mobility', 'electric vehicle']):
             key = 'ev_mobility'
         elif any(k in raw for k in ['legal', 'lawyer', 'contract', 'paralegal']):
             key = 'legaltech_saas'
