@@ -38,6 +38,8 @@ class CompetitorIntelligenceService:
         startup_location = {"lat": lat or 0.0, "lng": lng or 0.0, "display_name": location or "Not specified"}
 
         # 1. OFFLINE DISCOVERY
+        eff_radius = float(radius_km or 5.0)
+        off_fetch_limit = (30 if eff_radius >= 20 else (20 if eff_radius >= 10 else 15)) if b_type == "offline" else (16 if eff_radius >= 20 else (12 if eff_radius >= 10 else 8))
         if b_type in ["offline", "hybrid"]:
             search_loc = location or target_market
             if search_loc:
@@ -46,13 +48,13 @@ class CompetitorIntelligenceService:
                 offline_res = search_offline_competitors_multi(
                     category=industry,
                     location_query=search_loc,
-                    radius_km=radius_km,
+                    radius_km=eff_radius,
                     lat=lat,
                     lng=lng,
                     keywords=keywords,
                     title=idea_title,
                     description=description,
-                    limit=12 if b_type == "offline" else 8
+                    limit=off_fetch_limit
                 )
                 startup_location = offline_res.get("startup_location", startup_location)
                 status_message = offline_res.get("status_message", "")
@@ -89,28 +91,31 @@ class CompetitorIntelligenceService:
             unique_competitors.append(c)
 
         # 4. RE-SCORE & BALANCED SORT
+        effective_limit = max(limit, off_fetch_limit if b_type == "offline" else (off_fetch_limit + 6))
         if b_type == "hybrid":
             # For hybrid ventures, guarantee balanced representation of both physical local and online/YC competitors
             offline_pool = [c for c in unique_competitors if c.get("business_type") == "offline"]
             online_pool = [c for c in unique_competitors if c.get("business_type") in ["online", "hybrid"]]
             
-            offline_pool.sort(key=lambda x: -float(x.get("relevance_score", 50.0)))
+            offline_pool.sort(key=lambda x: (x.get("distance_km") is None, float(x.get("distance_km") or 9999.0), -float(x.get("relevance_score", 50.0))))
             online_pool.sort(key=lambda x: -float(x.get("relevance_score", 50.0)))
 
-            target_off = min(len(offline_pool), max(3, limit // 2))
-            target_on = min(len(online_pool), limit - target_off)
+            target_off = min(len(offline_pool), off_fetch_limit)
+            target_on = min(len(online_pool), max(6, effective_limit - target_off))
             
-            # If one pool has fewer, let the other fill up to limit
+            # If one pool has fewer, let the other fill up to effective_limit
             if len(online_pool) < target_on:
-                target_off = min(len(offline_pool), limit - len(online_pool))
+                target_off = min(len(offline_pool), effective_limit - len(online_pool))
             elif len(offline_pool) < target_off:
-                target_on = min(len(online_pool), limit - len(offline_pool))
+                target_on = min(len(online_pool), effective_limit - len(offline_pool))
 
             final_list = offline_pool[:target_off] + online_pool[:target_on]
-            final_list.sort(key=lambda x: -float(x.get("relevance_score", 50.0)))
         else:
-            unique_competitors.sort(key=lambda x: -float(x.get("relevance_score", 50.0)))
-            final_list = unique_competitors[:limit]
+            if b_type == "offline":
+                unique_competitors.sort(key=lambda x: (x.get("distance_km") is None, float(x.get("distance_km") or 9999.0), -float(x.get("relevance_score", 50.0))))
+            else:
+                unique_competitors.sort(key=lambda x: -float(x.get("relevance_score", 50.0)))
+            final_list = unique_competitors[:effective_limit]
 
         # 5. STRICT COUNTS BY BUSINESS TYPE
         if b_type == "offline":
